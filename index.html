@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة متابعة المعاملات والقرارات بالمنطقة 2026 | نظام الصلاحيات وقاعدة البيانات</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (XLSX) CDN for Real Excel (.xlsx / .xls) Import & Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+        
+        .nav-active {
+            background: linear-gradient(90deg, rgba(16,185,129,0.18) 0%, rgba(16,185,129,0.04) 100%);
+            border-right: 4px solid #10b981;
+            color: #ffffff !important;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .view-transition {
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="h-full overflow-hidden antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- ===================================================================== -->
+    <!-- 1. AUTHENTICATION / LOGIN SCREEN                                      -->
+    <!-- ===================================================================== -->
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="fixed inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute -top-40 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="relative w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-slate-900/90 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-xl">
+            
+            <!-- Right Column: Login Form -->
+            <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/10">
+                            <i data-lucide="shield-check" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-black text-xl text-white">بوابة متابعة المعاملات</h1>
+                            <p class="text-xs text-emerald-400 font-semibold">منطقة مكة المكرمة • قاعدة بيانات وصلاحيات 2026</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-slate-400 mb-6 leading-relaxed">
+                        مرحباً بك. يرجى تسجيل الدخول للوصول إلى لوحة المؤشرات وقاعدة البيانات وسجلات المعاملات وفق صلاحياتك المعتمدة.
+                    </p>
+
+                    <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم المستخدم</label>
+                            <div class="relative">
+                                <input type="text" id="loginUsername" required placeholder="أدخل اسم المستخدم..." class="w-full bg-slate-950 border border-slate-700 text-white text-sm rounded-xl pr-10 pl-3 py-3 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                                <i data-lucide="user" class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">كلمة المرور</label>
+                            <div class="relative">
+                                <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 text-white text-sm rounded-xl pr-10 pl-3 py-3 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                                <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            </div>
+                        </div>
+
+                        <div id="loginError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                            <span id="loginErrorText">اسم المستخدم أو كلمة المرور غير صحيحة.</span>
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-3 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                            <span>تسجيل الدخول للنظام</span>
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>محرك قاعدة البيانات المحلية • الإصدار 3.0</span>
+                    <button type="button" onclick="resetSystemData()" class="text-slate-400 hover:text-amber-400 underline transition-colors">
+                        استعادة البيانات الافتراضية
+                    </button>
+                </div>
+            </div>
+
+            <!-- Left Column: Quick Demo Login Cards -->
+            <div class="lg:col-span-6 bg-slate-950/80 border-t lg:border-t-0 lg:border-r border-slate-800 p-6 sm:p-8 flex flex-col justify-center">
+                <div class="mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
+                        <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                        دخول سريع للتجربة (RBAC Demo)
+                    </span>
+                    <h2 class="text-base font-bold text-white">اختر دوراً وظيفياً لتجربة الصلاحيات</h2>
+                    <p class="text-xs text-slate-400 mt-1">تتغير البيانات المتاحة والأزرار والتبويبات تلقائياً حسب كل دور:</p>
+                </div>
+
+                <div class="space-y-2.5" id="quickLoginList">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MAIN DASHBOARD APPLICATION                                         -->
+    <!-- ===================================================================== -->
+    <div id="appShell" class="h-full flex overflow-hidden hidden">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/80 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-72 bg-slate-900 border-l border-slate-800 flex flex-col flex-shrink-0 z-50 transition-all duration-300 transform lg:translate-x-0 translate-x-full lg:relative fixed inset-y-0 right-0 shadow-2xl lg:shadow-none">
+            
+            <!-- Header Brand -->
+            <div class="p-4 border-b border-slate-800/80 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base text-white leading-snug">متابعة المعاملات</h1>
+                        <p class="text-[11px] text-slate-400 font-medium">منطقة مكة المكرمة 2026</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Current Logged-in User Profile Card -->
+            <div class="p-3.5 mx-3 mt-3 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+                <div class="flex items-center gap-3">
+                    <div id="userAvatarBadge" class="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black text-sm flex-shrink-0">
+                        م
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="currentUserName" class="text-xs font-bold text-white truncate">مدير النظام</h3>
+                        <span id="currentUserRoleBadge" class="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                            مدير النظام
+                        </span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/80">
+                    <span id="currentUserScope" class="truncate max-w-[130px]">النطاق: كافة الفروع</span>
+                    <button onclick="logoutUser()" class="text-rose-400 hover:text-rose-300 font-bold flex items-center gap-1 transition-colors">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>تبديل / خروج</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs Links -->
+            <nav class="flex-1 overflow-y-auto py-3 px-3 space-y-1">
+                <div class="px-3 pb-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">الرئيسية والتحليلات</div>
+                
+                <a href="javascript:void(0)" onclick="switchTab('overview')" id="nav-overview" class="nav-active flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 transition-all hover:bg-slate-800/60">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-400"></i>
+                        <span>الصفحة الرئيسية</span>
+                    </div>
+                    <span id="badge-overview" class="bg-emerald-500/20 text-emerald-300 text-xs px-2 py-0.5 rounded-full font-bold border border-emerald-500/30">0</span>
+                </a>
+
+                <div class="px-3 pt-4 pb-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">ورقات العمل واللجان</div>
+
+                <a href="javascript:void(0)" onclick="switchTab('crime')" id="nav-crime" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-slate-800/60">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-400"></i>
+                        <span>محالة للجودة - جريمة</span>
+                    </div>
+                    <span id="badge-crime" class="bg-rose-500/20 text-rose-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                </a>
+
+                <a href="javascript:void(0)" onclick="switchTab('violation')" id="nav-violation" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-slate-800/60">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+                        <span>محالة للجودة - مخالفة</span>
+                    </div>
+                    <span id="badge-violation" class="bg-amber-500/20 text-amber-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                </a>
+
+                <a href="javascript:void(0)" onclick="switchTab('committee')" id="nav-committee" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-slate-800/60">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="scale" class="w-4 h-4 text-sky-400"></i>
+                        <span>محالة للجنة</span>
+                    </div>
+                    <span id="badge-committee" class="bg-sky-500/20 text-sky-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                </a>
+
+                <a href="javascript:void(0)" onclick="switchTab('returned')" id="nav-returned" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-slate-800/60">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-indigo-400"></i>
+                        <span>معادة بملاحظات</span>
+                    </div>
+                    <span id="badge-returned" class="bg-indigo-500/20 text-indigo-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                </a>
+
+                <a href="javascript:void(0)" onclick="switchTab('stopped')" id="nav-stopped" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-slate-800/60">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="pause-circle" class="w-4 h-4 text-slate-400"></i>
+                        <span>توقف بت</span>
+                    </div>
+                    <span id="badge-stopped" class="bg-slate-800 text-slate-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                </a>
+
+                <div class="px-3 pt-4 pb-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">المخرجات والقرارات</div>
+
+                <a href="javascript:void(0)" onclick="switchTab('decisions')" id="nav-decisions" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 transition-all hover:bg-slate-800/60">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                        <span>القرارات الصادرة</span>
+                    </div>
+                    <span id="badge-decisions" class="bg-emerald-500/20 text-emerald-300 text-xs px-2 py-0.5 rounded-full border border-emerald-500/30 font-bold">0</span>
+                </a>
+
+                <!-- Database Import/Export Tab -->
+                <div class="px-3 pt-4 pb-1.5 text-[11px] font-bold text-sky-500/80 uppercase tracking-wider">قاعدة البيانات والنقل</div>
+
+                <a href="javascript:void(0)" onclick="switchTab('database')" id="nav-database" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-sky-300 transition-all hover:bg-slate-800/60">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="database" class="w-4 h-4 text-sky-400"></i>
+                        <span>إدارة قاعدة البيانات</span>
+                    </div>
+                    <span id="badge-db-records" class="bg-sky-500/20 text-sky-300 text-xs px-2 py-0.5 rounded-full border border-sky-500/30 font-bold">0</span>
+                </a>
+
+                <!-- Admin Only Navigation Section -->
+                <div id="adminNavSection" class="hidden">
+                    <div class="px-3 pt-4 pb-1.5 text-[11px] font-bold text-amber-500/80 uppercase tracking-wider">إدارة النظام والصلاحيات</div>
+                    <a href="javascript:void(0)" onclick="switchTab('users')" id="nav-users" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-300 transition-all hover:bg-slate-800/60">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="users-cog" class="w-4 h-4 text-amber-400"></i>
+                            <span>المستخدمون والصلاحيات</span>
+                        </div>
+                        <span id="badge-users" class="bg-amber-500/20 text-amber-300 text-xs px-2 py-0.5 rounded-full border border-amber-500/30 font-bold">0</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer Status -->
+            <div class="p-3.5 border-t border-slate-800/80 bg-slate-950/60 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-[11px] text-slate-300 font-medium">قاعدة البيانات متصلة</span>
+                </div>
+                <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">DB v3.0</span>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Container -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-950">
+
+            <!-- Top Header Controls -->
+            <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-3 flex flex-col gap-3 z-10">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button onclick="toggleSidebar(true)" class="lg:hidden text-slate-300 hover:text-white p-2 rounded-xl bg-slate-800 flex-shrink-0">
+                            <i data-lucide="menu" class="w-5 h-5"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <h2 id="headerPageTitle" class="text-base sm:text-xl font-black text-white truncate">
+                                الصفحة الرئيسية (نظرة عامة)
+                            </h2>
+                            <p id="headerSubtitle" class="text-xs text-slate-400 hidden sm:block">استكشاف وتتبع المعاملات واستيراد وتصدير قاعدة البيانات وفق الصلاحيات</p>
+                        </div>
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <button id="btnQuickImport" onclick="switchTab('database')" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="upload" class="w-4 h-4 text-sky-400"></i>
+                            <span class="hidden md:inline">استيراد</span>
+                        </button>
+
+                        <button id="btnExportCSV" onclick="exportFilteredXLSX()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                            <span class="hidden sm:inline">تصدير Excel</span>
+                        </button>
+
+                        <button id="btnAddTransaction" onclick="openAddModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition-all">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>إضافة معاملة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter & Search Bar -->
+                <div id="globalFilterBar" class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-800/70">
+                    <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+                        <div class="relative flex-1 max-w-md">
+                            <input type="text" id="searchInput" oninput="onFilterChange()" placeholder="بحث برقم القيد، المنشأة، أو الناظر..." class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-xl pr-9 pl-3 py-2 focus:ring-2 focus:ring-emerald-500 transition-all placeholder:text-slate-500">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+                        </div>
+
+                        <div class="relative">
+                            <select id="branchSelect" onchange="onFilterChange()" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-xl pr-3 pl-7 py-2 focus:ring-2 focus:ring-emerald-500 font-semibold cursor-pointer appearance-none disabled:opacity-60 disabled:cursor-not-allowed">
+                                <option value="ALL">كافة الفروع</option>
+                                <option value="العاصمة المقدسة">العاصمة المقدسة</option>
+                                <option value="جدة">جدة</option>
+                                <option value="الطائف">الطائف</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-1 rounded-xl flex items-center gap-1 border border-slate-800">
+                        <button onclick="toggleDisplayMode('both')" id="btn-mode-both" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition-all">الكل</button>
+                        <button onclick="toggleDisplayMode('charts')" id="btn-mode-charts" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all">رسوم</button>
+                        <button onclick="toggleDisplayMode('tables')" id="btn-mode-tables" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all">جداول</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+                <!-- PAGE 1: OVERVIEW -->
+                <section id="view-overview" class="view-transition space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="glass-card p-5 rounded-2xl flex items-center justify-between hover:border-emerald-500/40 transition-all">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">إجمالي المعاملات المتاحة</p>
+                                <h3 class="text-3xl font-black text-white mt-1" id="kpi-total">0</h3>
+                                <p class="text-[11px] text-emerald-400 mt-1 font-semibold" id="kpi-total-sub">ضمن نطاق الصلاحية</p>
+                            </div>
+                            <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center border border-emerald-500/20">
+                                <i data-lucide="files" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl flex items-center justify-between hover:border-emerald-500/40 transition-all">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">مبالغ القرارات الصادرة</p>
+                                <h3 class="text-3xl font-black text-emerald-400 mt-1" id="kpi-amount">0.00M</h3>
+                                <p class="text-[11px] text-slate-400 mt-1" id="kpi-amount-exact">0 ريال سعودي</p>
+                            </div>
+                            <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center border border-emerald-500/20">
+                                <i data-lucide="coins" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl flex items-center justify-between hover:border-sky-500/40 transition-all">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">المعاملات المحالة للجنة</p>
+                                <h3 class="text-3xl font-black text-sky-400 mt-1" id="kpi-committee">0</h3>
+                                <p class="text-[11px] text-sky-400 mt-1 font-semibold" id="kpi-committee-pct">0% من الإجمالي</p>
+                            </div>
+                            <div class="w-12 h-12 bg-sky-500/10 text-sky-400 rounded-2xl flex items-center justify-center border border-sky-500/20">
+                                <i data-lucide="gavel" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl flex items-center justify-between hover:border-rose-500/40 transition-all">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">جرائم التستر بالنيابة</p>
+                                <h3 class="text-3xl font-black text-rose-400 mt-1" id="kpi-crimes">0</h3>
+                                <p class="text-[11px] text-rose-400 mt-1 font-semibold">تتطلب متابعة الجودة</p>
+                            </div>
+                            <div class="w-12 h-12 bg-rose-500/10 text-rose-400 rounded-2xl flex items-center justify-center border border-rose-500/20">
+                                <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-block grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="glass-card p-5 rounded-2xl lg:col-span-2">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-white text-base">توزيع المعاملات حسب الفرع</h3>
+                                    <p class="text-xs text-slate-400">تحديث تلقائي وفق البيانات المفلترة</p>
+                                </div>
+                            </div>
+                            <div class="h-64 relative w-full">
+                                <canvas id="chartBranches"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl flex flex-col justify-between">
+                            <div class="mb-2">
+                                <h3 class="font-bold text-white text-base">نسب الحالات الإجرائية</h3>
+                                <p class="text-xs text-slate-400">توزيع المعاملات حسب المسار</p>
+                            </div>
+                            <div class="h-64 relative w-full flex items-center justify-center">
+                                <canvas id="chartStatuses"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tables-block glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/40">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="list" class="w-5 h-5 text-emerald-400"></i>
+                                <h3 class="font-bold text-white">سجل المعاملات</h3>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs text-slate-400">
+                                <span>عرض لكل صفحة:</span>
+                                <select id="pageSizeSelect" onchange="onPageSizeChange()" class="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1">
+                                    <option value="10" selected>10 معاملات</option>
+                                    <option value="20">20 معاملة</option>
+                                    <option value="50">50 معاملة</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-900/80 text-slate-400 text-xs font-bold uppercase border-b border-slate-800">
+                                    <tr>
+                                        <th class="py-3.5 px-4">رقم القيد</th>
+                                        <th class="py-3.5 px-4">اسم المنشأة</th>
+                                        <th class="py-3.5 px-4">الفرع</th>
+                                        <th class="py-3.5 px-4">الحالة الإجرائية</th>
+                                        <th class="py-3.5 px-4">ناظر القضية</th>
+                                        <th class="py-3.5 px-4">المبلغ (ر.س)</th>
+                                        <th class="py-3.5 px-4 text-center">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overviewTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="p-4 border-t border-slate-800 bg-slate-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+                            <div id="paginationInfo">عرض 0 من 0</div>
+                            <div id="paginationControls" class="flex items-center gap-1.5"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 2: CRIMES -->
+                <section id="view-crime" class="view-transition hidden space-y-6">
+                    <div class="bg-rose-950/40 border border-rose-500/30 rounded-2xl p-4 text-rose-200 flex items-start gap-3">
+                        <i data-lucide="shield-alert" class="w-6 h-6 text-rose-400 flex-shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-sm">قضايا التستر التجاري المحالة للنيابة العامة (<span id="crimeHeaderCount">0</span> معاملات)</h4>
+                            <p class="text-xs text-rose-300/80 mt-0.5">تتبع أوقات بقاء المعاملات بفرع النيابة لضمان سرعة معالجة متطلبات الجودة.</p>
+                        </div>
+                    </div>
+
+                    <div class="charts-block grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="glass-card p-5 rounded-2xl lg:col-span-2">
+                            <h3 class="font-bold text-white text-base mb-1">أيام بقاء المعاملة لدى النيابة العامة</h3>
+                            <p class="text-xs text-slate-400 mb-4">المنشآت الأعلى تأخراً بالنيابة العامة ضمن نطاقك</p>
+                            <div class="h-64 relative">
+                                <canvas id="chartCrimeDays"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl flex flex-col justify-between" id="crimeHighlightsCard"></div>
+                    </div>
+
+                    <div class="tables-block glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">تفاصيل قضايا الجرائم والتستر التجاري</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-900/80 text-slate-400 text-xs font-bold uppercase">
+                                    <tr>
+                                        <th class="p-3.5">م</th>
+                                        <th class="p-3.5">رقم القيد</th>
+                                        <th class="p-3.5">اسم المنشأة</th>
+                                        <th class="p-3.5">الفرع</th>
+                                        <th class="p-3.5">ناظر القضية</th>
+                                        <th class="p-3.5">تاريخ الإحالة</th>
+                                        <th class="p-3.5">مدة البقاء</th>
+                                        <th class="p-3.5 text-center">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="crimeTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 3: VIOLATION -->
+                <section id="view-violation" class="view-transition hidden space-y-6">
+                    <div class="bg-amber-950/40 border border-amber-500/30 rounded-2xl p-4 text-amber-200 flex items-start gap-3">
+                        <i data-lucide="alert-triangle" class="w-6 h-6 text-amber-400 flex-shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-sm">المعاملات المحالة للجودة (قسم المخالفات)</h4>
+                            <p class="text-xs text-amber-300/80 mt-0.5">المخالفات المقيدة والجاري تدقيقها قبل الرفع للجنة النظر.</p>
+                        </div>
+                    </div>
+
+                    <div class="tables-block glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">سجل المخالفات قيد التدقيق</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-900/80 text-slate-400 text-xs font-bold uppercase">
+                                    <tr>
+                                        <th class="p-3.5">رقم القيد</th>
+                                        <th class="p-3.5">اسم المنشأة</th>
+                                        <th class="p-3.5">الفرع</th>
+                                        <th class="p-3.5">ناظر القضية</th>
+                                        <th class="p-3.5">تاريخ الإحالة</th>
+                                        <th class="p-3.5">الملاحظات</th>
+                                        <th class="p-3.5 text-center">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="violationTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 4: COMMITTEE -->
+                <section id="view-committee" class="view-transition hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+                            <div class="p-3 bg-sky-500/10 text-sky-400 rounded-xl border border-sky-500/20">
+                                <i data-lucide="scale" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">معاملات لدى اللجنة</p>
+                                <h3 class="text-2xl font-black text-white" id="commCardCount">0 معاملة</h3>
+                            </div>
+                        </div>
+                        <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+                            <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">متوسط بقاء المعاملة</p>
+                                <h3 class="text-2xl font-black text-white">14.2 يوم</h3>
+                            </div>
+                        </div>
+                        <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+                            <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl border border-indigo-500/20">
+                                <i data-lucide="map-pin" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">أعلى فرع محيل</p>
+                                <h3 class="text-2xl font-black text-white" id="commTopBranch">-</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tables-block glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">قائمة المعاملات المحالة للجنة</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-900/80 text-slate-400 text-xs font-bold uppercase">
+                                    <tr>
+                                        <th class="p-3.5">رقم القيد</th>
+                                        <th class="p-3.5">اسم المنشأة</th>
+                                        <th class="p-3.5">الفرع</th>
+                                        <th class="p-3.5">تاريخ الإحالة</th>
+                                        <th class="p-3.5">ناظر القضية</th>
+                                        <th class="p-3.5">الملاحظات</th>
+                                        <th class="p-3.5 text-center">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="committeeTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 5: RETURNED -->
+                <section id="view-returned" class="view-transition hidden space-y-6">
+                    <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-4 text-indigo-200">
+                        <h4 class="font-bold text-sm flex items-center gap-2">
+                            <i data-lucide="info" class="w-5 h-5 text-indigo-400"></i>
+                            المعاملات المعادة بملاحظات لاستكمال الإجراء بالفرع (<span id="returnedHeaderCount">0</span> معاملات)
+                        </h4>
+                    </div>
+
+                    <div class="tables-block glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-900/80 text-slate-400 text-xs font-bold uppercase">
+                                    <tr>
+                                        <th class="p-3.5">رقم القيد</th>
+                                        <th class="p-3.5">اسم المنشأة</th>
+                                        <th class="p-3.5">الفرع</th>
+                                        <th class="p-3.5">ناظر القضية</th>
+                                        <th class="p-3.5">تاريخ الإعادة</th>
+                                        <th class="p-3.5">الملاحظات والإجراء المطلوب</th>
+                                        <th class="p-3.5 text-center">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="returnedTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 6: STOPPED -->
+                <section id="view-stopped" class="view-transition hidden space-y-6">
+                    <div class="charts-block grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="glass-card p-5 rounded-2xl lg:col-span-2">
+                            <h3 class="font-bold text-white text-base mb-2">تصنيف أسباب توقف البت في المعاملات</h3>
+                            <div class="h-64 relative">
+                                <canvas id="chartStoppedReasons"></canvas>
+                            </div>
+                        </div>
+                        <div class="glass-card p-5 rounded-2xl flex flex-col justify-center text-center">
+                            <i data-lucide="pause-circle" class="w-12 h-12 text-slate-400 mx-auto mb-2"></i>
+                            <h3 class="text-3xl font-black text-white" id="stoppedCardCount">0 قضايا</h3>
+                            <p class="text-xs text-slate-400 font-bold mt-1">إجمالي قضايا توقف البت</p>
+                        </div>
+                    </div>
+
+                    <div class="tables-block glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">تفاصيل المعاملات المتوقفة</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-900/80 text-slate-400 text-xs font-bold uppercase">
+                                    <tr>
+                                        <th class="p-3.5">رقم القيد</th>
+                                        <th class="p-3.5">اسم المنشأة</th>
+                                        <th class="p-3.5">الفرع</th>
+                                        <th class="p-3.5">سبب التوقف والملاحظات النظامية</th>
+                                        <th class="p-3.5 text-center">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stoppedTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 7: DECISIONS -->
+                <section id="view-decisions" class="view-transition hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-gradient-to-br from-emerald-900/80 to-slate-900 p-5 rounded-2xl border border-emerald-500/40">
+                            <p class="text-xs text-emerald-300 font-bold uppercase">إجمالي الغرامات المالية</p>
+                            <h3 class="text-3xl font-black text-white mt-1"><span id="decTotalAmount">0</span> <span class="text-xs text-emerald-400 font-semibold">ر.س</span></h3>
+                            <p class="text-xs text-emerald-200 mt-1" id="decTotalCountText">عن 0 قراراً صادراً</p>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <p class="text-xs text-slate-400 font-bold uppercase">متوسط مبلغ القرار الصادر</p>
+                            <h3 class="text-3xl font-black text-white mt-1"><span id="decAvgAmount">0</span> <span class="text-xs text-slate-400 font-normal">ر.س</span></h3>
+                            <p class="text-xs text-emerald-400 font-bold mt-1">معدل النطاق المفلتر</p>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <p class="text-xs text-slate-400 font-bold uppercase">أعلى الفروع تحصيلاً</p>
+                            <h3 class="text-2xl font-black text-white mt-1" id="decTopBranch">-</h3>
+                            <p class="text-xs text-slate-400 mt-1" id="decTopBranchPct">-</p>
+                        </div>
+                    </div>
+
+                    <div class="charts-block glass-card p-5 rounded-2xl">
+                        <h3 class="font-bold text-white text-base mb-2">أعلى 5 قرارات مالية صدرت ضمن النطاق</h3>
+                        <div class="h-64 relative">
+                            <canvas id="chartTopDecisions"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="tables-block glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white">سجل القرارات الصادرة</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-900/80 text-slate-400 text-xs font-bold uppercase">
+                                    <tr>
+                                        <th class="p-3.5">رقم القرار</th>
+                                        <th class="p-3.5">اسم المنشأة</th>
+                                        <th class="p-3.5">الفرع</th>
+                                        <th class="p-3.5">معتمد / ناظر القضية</th>
+                                        <th class="p-3.5">التاريخ</th>
+                                        <th class="p-3.5">المبلغ (ر.س)</th>
+                                        <th class="p-3.5 text-center">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="decisionsTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 8: DATABASE -->
+                <section id="view-database" class="view-transition hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="glass-card p-5 rounded-2xl flex items-center justify-between border-t-2 border-t-sky-500">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">إجمالي السجلات في قاعدة البيانات</p>
+                                <h3 class="text-3xl font-black text-white mt-1" id="dbStatTotal">0</h3>
+                                <p class="text-[11px] text-sky-400 mt-1 font-semibold">جدول المعاملات (Transactions)</p>
+                            </div>
+                            <div class="w-11 h-11 bg-sky-500/10 text-sky-400 rounded-2xl flex items-center justify-center border border-sky-500/20">
+                                <i data-lucide="database" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl flex items-center justify-between border-t-2 border-t-emerald-500">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">المعاملات ضمن نطاقك الحالي</p>
+                                <h3 class="text-3xl font-black text-emerald-400 mt-1" id="dbStatScoped">0</h3>
+                                <p class="text-[11px] text-slate-400 mt-1">الخاضعة للاستيراد والتصدير</p>
+                            </div>
+                            <div class="w-11 h-11 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center border border-emerald-500/20">
+                                <i data-lucide="shield-check" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl flex items-center justify-between border-t-2 border-t-indigo-500">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">حجم قاعدة البيانات التقريبي</p>
+                                <h3 class="text-3xl font-black text-white mt-1" id="dbStatSize">0 KB</h3>
+                                <p class="text-[11px] text-indigo-400 mt-1">تخزين محلي فوري (LocalStorage)</p>
+                            </div>
+                            <div class="w-11 h-11 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center border border-indigo-500/20">
+                                <i data-lucide="hard-drive" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl flex items-center justify-between border-t-2 border-t-amber-500">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">آخر تحديث لقاعدة البيانات</p>
+                                <h3 class="text-base font-black text-white mt-2" id="dbStatLastUpdated">-</h3>
+                                <p class="text-[11px] text-emerald-400 mt-1 font-semibold">حالة الاتصال: نشط ومؤمّن</p>
+                            </div>
+                            <div class="w-11 h-11 bg-amber-500/10 text-amber-400 rounded-2xl flex items-center justify-center border border-amber-500/20">
+                                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- EXPORT PANEL -->
+                        <div class="glass-card p-6 rounded-3xl border border-slate-800 flex flex-col justify-between space-y-5">
+                            <div>
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="p-2.5 bg-emerald-500/15 text-emerald-400 rounded-xl border border-emerald-500/30">
+                                        <i data-lucide="download-cloud" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-white text-base">تصدير قاعدة البيانات والبيانات</h3>
+                                        <p class="text-xs text-slate-400">حفظ نسخة احتياطية كاملة (JSON) أو جدول بيانات متوافق مع Excel</p>
+                                    </div>
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-2 text-xs text-slate-300">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-400">نطاق التصدير الحالي:</span>
+                                        <span class="font-bold text-emerald-400" id="dbExportScopeLabel">كافة السجلات</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-slate-400">عدد السجلات التي سيتم تصديرها:</span>
+                                        <span class="font-bold text-white" id="dbExportCountLabel">0 سجل</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                <button onclick="exportDatabaseJSON()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                                    <i data-lucide="file-json" class="w-4 h-4"></i>
+                                    <span>تصدير نسخة قاعدة بيانات (JSON)</span>
+                                </button>
+
+                                <button onclick="exportFilteredXLSX()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                                    <span>تصدير جدول البيانات (Excel)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- IMPORT PANEL -->
+                        <div class="glass-card p-6 rounded-3xl border border-slate-800 flex flex-col justify-between space-y-5">
+                            <div>
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="p-2.5 bg-sky-500/15 text-sky-400 rounded-xl border border-sky-500/30">
+                                        <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-white text-base">استيراد بيانات إلى قاعدة البيانات</h3>
+                                        <p class="text-xs text-slate-400">استيراد ملفات (.json) أو (.csv) أو (.xlsx) مع التحقق التلقائي من الحقول والصلاحيات</p>
+                                    </div>
+                                </div>
+
+                                <div id="dbImportPermissionWarning" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold mb-3">
+                                    دورك الوظيفي (مراقب / قراءة فقط) لا يملك صلاحية استيراد أو تعديل بيانات قاعدة البيانات.
+                                </div>
+
+                                <div id="dbImportControls" class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 mb-1.5">وضع الاستيراد المعتمد:</label>
+                                        <select id="importModeSelect" class="w-full bg-slate-950 border border-slate-700 text-white text-xs rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500">
+                                            <option value="upsert">دمج وتحديث (إضافة الجديد وتحديث المكرر بنفس رقم القيد)</option>
+                                            <option value="append">إضافة السجلات الجديدة فقط (تجاهل أرقام القيد الموجودة)</option>
+                                            <option value="replace" id="optReplaceAll">استبدال كامل قاعدة البيانات (للمدير فقط)</option>
+                                        </select>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">يدعم الاستيراد ملفات إكسل (.xlsx / .xls)، JSON، وملفات CSV العربية بترميز UTF-8.</p>
+                                </div>
+                            </div>
+
+                            <div id="dbImportButtonsRow" class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2">
+                                <input type="file" id="dbImportFileInput" accept=".xlsx,.xls,.json,.csv" onchange="handleImportFileSelect(event)" class="hidden">
+                                
+                                <button type="button" onclick="document.getElementById('dbImportFileInput').click()" class="sm:col-span-8 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-lg shadow-sky-600/20 transition-all flex items-center justify-center gap-2">
+                                    <i data-lucide="folder-open" class="w-4 h-4"></i>
+                                    <span>اختيار ملف إكسل / بيانات (.xlsx / .csv / .json)</span>
+                                </button>
+
+                                <button type="button" onclick="downloadSampleExcelTemplate()" class="sm:col-span-4 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-xs py-3 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5" title="تحميل قالب إكسل (.xlsx) جاهز للتعبئة والاستيراد">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                                    <span>نموذج إكسل</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMPORT PREVIEW PANEL -->
+                    <div id="importPreviewPanel" class="hidden glass-card rounded-3xl border border-sky-500/40 overflow-hidden shadow-2xl">
+                        <div class="p-4 sm:p-5 bg-sky-950/40 border-b border-sky-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-sky-500/20 text-sky-300 rounded-xl">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-sm">معاينة البيانات المستوردة قبل الاعتماد النهائي</h4>
+                                    <p class="text-xs text-sky-300" id="importPreviewSummary">تم تحليل 0 سجل</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="cancelImportPreview()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+                                    إلغاء
+                                </button>
+                                <button onclick="commitImportedRecords()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 flex items-center gap-1.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span>اعتماد وحفظ في قاعدة البيانات</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="importWarningsBox" class="hidden px-5 py-3 bg-amber-950/40 border-b border-amber-500/20 text-xs text-amber-300"></div>
+
+                        <div class="overflow-x-auto max-h-72">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-900 text-slate-400 font-bold uppercase sticky top-0">
+                                    <tr>
+                                        <th class="p-3">رقم القيد</th>
+                                        <th class="p-3">اسم المنشأة</th>
+                                        <th class="p-3">الفرع</th>
+                                        <th class="p-3">الحالة</th>
+                                        <th class="p-3">الناظر</th>
+                                        <th class="p-3">المبلغ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="importPreviewTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- DATABASE ACTIVITY LOG -->
+                    <div class="glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="history" class="w-4 h-4 text-sky-400"></i>
+                                <h3 class="font-bold text-white text-sm">سجل عمليات قاعدة البيانات (الاستيراد والتصدير والنسخ الاحتياطي)</h3>
+                            </div>
+                            <button onclick="clearDbActivityLog()" class="text-xs text-slate-400 hover:text-rose-400 transition-colors">مسح السجل</button>
+                        </div>
+                        <div class="p-4 space-y-2 max-h-60 overflow-y-auto" id="dbActivityLogList"></div>
+                    </div>
+                </section>
+
+                <!-- PAGE 9: USERS (ADMIN ONLY) -->
+                <section id="view-users" class="view-transition hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-amber-950/30 border border-amber-500/30 rounded-2xl p-5">
+                        <div class="flex items-start gap-3">
+                            <div class="p-2.5 bg-amber-500/15 text-amber-400 rounded-xl border border-amber-500/30">
+                                <i data-lucide="shield" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-base">إدارة المستخدمين والصلاحيات (RBAC)</h3>
+                                <p class="text-xs text-slate-300 mt-0.5">إضافة مستخدمين جدد، تحديد الأدوار الوظيفية، وتقييد الوصول حسب الفرع أو المحقق.</p>
+                            </div>
+                        </div>
+                        <button onclick="openUserModal()" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-amber-600/20 transition-all self-start sm:self-auto">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>إضافة مستخدم جديد</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="glass-card p-4 rounded-2xl border-t-2 border-t-emerald-500">
+                            <span class="text-xs font-bold text-emerald-400">1. مدير النظام (Admin)</span>
+                            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">وصول كامل لكافة الفروع، إضافة/تعديل/حذف المعاملات، إدارة المستخدمين، واستبدال/تصدير قاعدة البيانات.</p>
+                        </div>
+                        <div class="glass-card p-4 rounded-2xl border-t-2 border-t-sky-500">
+                            <span class="text-xs font-bold text-sky-400">2. مشرف فرع (Supervisor)</span>
+                            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">مقيد بفرعه المحدد فقط، مع صلاحية إضافة معاملات وتحديث حالات فرعه واستيراد/تصدير بيانات فرعه.</p>
+                        </div>
+                        <div class="glass-card p-4 rounded-2xl border-t-2 border-t-indigo-500">
+                            <span class="text-xs font-bold text-indigo-400">3. ناظر قضية (Inspector)</span>
+                            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">يرى المعاملات المسندة إليه فقط، ويمكنه تحديث الإجراء وإضافة الملاحظات دون صلاحية الحذف.</p>
+                        </div>
+                        <div class="glass-card p-4 rounded-2xl border-t-2 border-t-slate-500">
+                            <span class="text-xs font-bold text-slate-300">4. مراقب (Viewer)</span>
+                            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">صلاحية قراءة واطلاع وتصدير للبيانات المتاحة ضمن نطاقه دون إضافة أو تعديل.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl overflow-hidden border border-slate-800">
+                        <div class="p-4 border-b border-slate-800 font-bold text-white flex items-center justify-between">
+                            <span>قائمة حسابات المستخدمين المسجلين</span>
+                            <span class="text-xs text-slate-400 font-normal" id="usersTableCount">0 مستخدمين</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-900/80 text-slate-400 text-xs font-bold uppercase">
+                                    <tr>
+                                        <th class="p-3.5">الاسم الكامل</th>
+                                        <th class="p-3.5">اسم المستخدم</th>
+                                        <th class="p-3.5">الدور الوظيفي</th>
+                                        <th class="p-3.5">نطاق الفرع</th>
+                                        <th class="p-3.5">الحالة</th>
+                                        <th class="p-3.5 text-center">إدارة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody" class="divide-y divide-slate-800/60"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Details Modal -->
+    <div id="detailsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden transition-opacity duration-200">
+        <div class="bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-700/80 transform transition-all scale-95 opacity-0 duration-200" id="modalContainer">
+            <div class="flex items-center justify-between border-b border-slate-800 p-5 flex-shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">بطاقة المعاملة وسجل الإجراءات</h3>
+                        <p class="text-[11px] text-slate-400" id="modalSubId">رقم القيد: -</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div id="modalContent" class="p-5 overflow-y-auto space-y-5 text-sm flex-1"></div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 rounded-b-3xl flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+                <div id="modalLeftActions"></div>
+                <div class="flex items-center gap-2 mr-auto">
+                    <button onclick="closeModal()" class="bg-slate-800 text-slate-300 font-semibold text-xs px-4 py-2.5 rounded-xl hover:bg-slate-700 transition-colors">
+                        إغلاق
+                    </button>
+                    <button id="btnSaveTransactionChanges" onclick="saveTransactionEdits()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center gap-1.5">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>حفظ التعديلات</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div id="addTransactionModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-700/80">
+            <div class="flex items-center justify-between border-b border-slate-800 p-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base">تسجيل معاملة جديدة</h3>
+                </div>
+                <button onclick="closeAddModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="addTransactionForm" onsubmit="handleCreateTransaction(event)" class="p-5 overflow-y-auto space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">رقم القيد / القرار *</label>
+                        <input type="text" id="newTxId" required placeholder="مثال: 45/01999" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">تاريخ القيد *</label>
+                        <input type="text" id="newTxDate" required value="2026/12/06" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">اسم المنشأة التجارية *</label>
+                    <input type="text" id="newTxName" required placeholder="أدخل اسم المؤسسة أو الشركة..." class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">الفرع *</label>
+                        <select id="newTxBranch" required class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500 disabled:opacity-60">
+                            <option value="العاصمة المقدسة">العاصمة المقدسة</option>
+                            <option value="جدة">جدة</option>
+                            <option value="الطائف">الطائف</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">الحالة الإجرائية *</label>
+                        <select id="newTxStatus" required class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+                            <option value="محالة للجنة">محالة للجنة</option>
+                            <option value="محالة للجودة - جريمة">محالة للجودة - جريمة</option>
+                            <option value="محالة للجودة - مخالفة">محالة للجودة - مخالفة</option>
+                            <option value="معادة بملاحظات">معادة بملاحظات</option>
+                            <option value="توقف بت">توقف بت</option>
+                            <option value="القرارات الصادرة">القرارات الصادرة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">ناظر القضية / المكلف *</label>
+                        <select id="newTxInspector" required class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+                            <option value="زايد الحامدي">زايد الحامدي</option>
+                            <option value="حنان جيلان">حنان جيلان</option>
+                            <option value="أحمد الثقفي">أحمد الثقفي</option>
+                            <option value="عبدالله القرشي">عبدالله القرشي</option>
+                            <option value="د. خالد السالم">د. خالد السالم</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">مبلغ الغرامة (ر.س)</label>
+                        <input type="number" id="newTxAmount" min="0" value="0" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">ملاحظات وتفاصيل الإجراء</label>
+                    <textarea id="newTxNotes" rows="3" placeholder="اكتب تفاصيل المعاملة أو المستندات المرفقة..." class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddModal()" class="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-600/20">حفظ وإضافة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="userModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 rounded-3xl max-w-md w-full shadow-2xl border border-slate-700/80">
+            <div class="flex items-center justify-between border-b border-slate-800 p-5">
+                <h3 id="userModalTitle" class="font-bold text-white text-base">إضافة مستخدم جديد</h3>
+                <button onclick="closeUserModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="userForm" onsubmit="handleSaveUser(event)" class="p-5 space-y-4 text-xs">
+                <input type="hidden" id="editUserId">
+                
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">الاسم الكامل للموظف *</label>
+                    <input type="text" id="userFullName" required placeholder="مثال: زايد الحامدي" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">اسم المستخدم (للدخول) *</label>
+                        <input type="text" id="userUsername" required placeholder="username" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">كلمة المرور *</label>
+                        <input type="text" id="userPassword" required placeholder="1234" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">الدور الوظيفي (الصلاحية) *</label>
+                    <select id="userRole" onchange="onUserRoleSelectChange()" required class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+                        <option value="admin">مدير النظام (Admin) - صلاحية كاملة</option>
+                        <option value="supervisor">مشرف فرع (Branch Supervisor)</option>
+                        <option value="inspector">ناظر قضية / محقق (Inspector)</option>
+                        <option value="viewer">مراقب / قراءة فقط (Viewer)</option>
+                    </select>
+                </div>
+
+                <div id="userBranchField">
+                    <label class="block font-bold text-slate-300 mb-1">نطاق الفرع المسموح *</label>
+                    <select id="userBranch" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500">
+                        <option value="ALL">كافة الفروع (المنطقة)</option>
+                        <option value="العاصمة المقدسة">العاصمة المقدسة</option>
+                        <option value="جدة">جدة</option>
+                        <option value="الطائف">الطائف</option>
+                    </select>
+                </div>
+
+                <div id="userInspectorHint" class="hidden p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-[11px]">
+                    ملاحظة: بالنسبة لدور "ناظر قضية"، سيتم ربط المعاملات تلقائياً بالاسم الكامل للموظف المسجل أعلاه.
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+                    <button type="button" onclick="closeUserModal()" class="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-5 py-2.5 rounded-xl">حفظ بيانات المستخدم</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast & Confirm -->
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <div id="confirmDialog" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[70] flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-400">
+                <div class="p-2 bg-rose-500/15 rounded-xl border border-rose-500/30">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h4 class="font-bold text-white text-sm" id="confirmTitle">تأكيد الإجراء</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed" id="confirmMessage">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700">تراجع</button>
+                <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500">تأكيد التنفيذ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION JAVASCRIPT - FIXED & COMPLETE                             -->
+    <!-- ===================================================================== -->
+    <script>
+        // ==================== CONSTANTS & GLOBAL STATE ====================
+        const STORAGE_KEYS = {
+            USERS: 'makkah_portal_2026_users_v1',
+            TRANSACTIONS: 'makkah_portal_2026_tx_v1',
+            SESSION: 'makkah_portal_2026_session_v1',
+            DB_META: 'makkah_portal_2026_db_meta_v1'
+        };
+
+        const VALID_BRANCHES = ['العاصمة المقدسة', 'جدة', 'الطائف'];
+        const VALID_STATUSES = [
+            'محالة للجودة - جريمة',
+            'محالة للجودة - مخالفة',
+            'محالة للجنة',
+            'معادة بملاحظات',
+            'توقف بت',
+            'القرارات الصادرة'
+        ];
+
+        const roleLabels = {
+            admin: { label: 'مدير النظام', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25', icon: 'shield' },
+            supervisor: { label: 'مشرف فرع', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/25', icon: 'user-cog' },
+            inspector: { label: 'ناظر قضية', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/25', icon: 'search' },
+            viewer: { label: 'مراقب', badge: 'bg-slate-500/15 text-slate-300 border-slate-500/25', icon: 'eye' }
+        };
+
+        // Global State
+        let allTransactions = [];
+        let usersList = [];
+        let currentUser = null;
+        let filteredTransactions = [];
+        let scopedTransactions = [];
+        let pendingImportRecords = [];
+        let charts = {};
+        let currentPage = 1;
+        let pageSize = 10;
+        let activeTab = 'overview';
+        let selectedTxId = null;
+        let dbMeta = { lastUpdated: '', activities: [] };
+
+        // ==================== DEFAULT DATA ====================
+        const defaultUsers = [
+            {
+                id: 'u-admin',
+                fullName: 'م. عبدالرحمن الغامدي',
+                username: 'admin',
+                password: '123',
+                role: 'admin',
+                branch: 'ALL',
+                active: true,
+                desc: 'صلاحية كاملة على كافة الفروع والمستخدمين وقاعدة البيانات'
+            },
+            {
+                id: 'u-sup-jeddah',
+                fullName: 'أ. طارق الزهراني',
+                username: 'jeddah',
+                password: '123',
+                role: 'supervisor',
+                branch: 'جدة',
+                active: true,
+                desc: 'مشرف فرع جدة (مقيد بمعاملات جدة فقط)'
+            },
+            {
+                id: 'u-sup-makkah',
+                fullName: 'أ. سلطان المالكي',
+                username: 'makkah',
+                password: '123',
+                role: 'supervisor',
+                branch: 'العاصمة المقدسة',
+                active: true,
+                desc: 'مشرف فرع العاصمة المقدسة'
+            },
+            {
+                id: 'u-sup-taif',
+                fullName: 'أ. فهد العتيبي',
+                username: 'taif',
+                password: '123',
+                role: 'supervisor',
+                branch: 'الطائف',
+                active: true,
+                desc: 'مشرف فرع الطائف'
+            },
+            {
+                id: 'u-inspector',
+                fullName: 'زايد الحامدي',
+                username: 'zayed',
+                password: '123',
+                role: 'inspector',
+                branch: 'ALL',
+                active: true,
+                desc: 'ناظر قضية - يرى معاملاته فقط'
+            },
+            {
+                id: 'u-inspector2',
+                fullName: 'حنان جيلان',
+                username: 'hanan',
+                password: '123',
+                role: 'inspector',
+                branch: 'ALL',
+                active: true,
+                desc: 'ناظرة قضية'
+            },
+            {
+                id: 'u-viewer',
+                fullName: 'مراقب النظام',
+                username: 'viewer',
+                password: '123',
+                role: 'viewer',
+                branch: 'ALL',
+                active: true,
+                desc: 'صلاحية قراءة فقط'
+            }
+        ];
+
+        function generateDefaultTransactions() {
+            const names = [
+                'مؤسسة النور التجارية', 'شركة الأفق المحدودة', 'مؤسسة الصفا للتجارة', 'شركة الريف الذهبي',
+                'مؤسسة البحر الأحمر', 'شركة جدة الدولية', 'مؤسسة الطائف الحديثة', 'شركة مكة التجارية',
+                'مؤسسة الحرمين', 'شركة الشرق الأوسط', 'مؤسسة الوادي الأخضر', 'شركة النخبة',
+                'مؤسسة البركة', 'شركة المستقبل', 'مؤسسة الأمانة', 'شركة الرؤية',
+                'مؤسسة التميز', 'شركة الإنجاز', 'مؤسسة الريادة', 'شركة النجاح',
+                'مؤسسة الوفاء', 'شركة الأمان', 'مؤسسة الخير', 'شركة الفجر',
+                'مؤسسة الصباح', 'شركة المساء', 'مؤسسة النجم', 'شركة القمر',
+                'مؤسسة الشمس', 'شركة الأرض', 'مؤسسة السماء', 'شركة البحر',
+                'مؤسسة الجبل', 'شركة الوادي', 'مؤسسة الغابة', 'شركة الصحراء',
+                'مؤسسة المدينة', 'شركة القرية', 'مؤسسة الحي', 'شركة الشارع'
+            ];
+            const inspectors = ['زايد الحامدي', 'حنان جيلان', 'أحمد الثقفي', 'عبدالله القرشي', 'د. خالد السالم'];
+            const statuses = VALID_STATUSES;
+            const branches = VALID_BRANCHES;
+            const notes = [
+                'قيد المراجعة الأولية', 'بانتظار مستندات إضافية', 'محالة للتحقيق', 'تم استكمال الإجراءات',
+                'قيد التدقيق النهائي', 'بانتظار قرار اللجنة', 'ملاحظات فنية', 'تم الحفظ مؤقتاً',
+                'تتطلب متابعة عاجلة', 'تم الإغلاق'
+            ];
+
+            const txs = [];
+            for (let i = 1; i <= 120; i++) {
+                const status = statuses[i % statuses.length];
+                const branch = branches[i % branches.length];
+                const inspector = inspectors[i % inspectors.length];
+                const amount = status === 'القرارات الصادرة' ? Math.floor(Math.random() * 500000) + 10000 : (Math.random() > 0.7 ? Math.floor(Math.random() * 100000) : 0);
+                const days = status === 'محالة للجودة - جريمة' ? Math.floor(Math.random() * 60) + 5 : Math.floor(Math.random() * 20) + 1;
+                const month = String(Math.floor(Math.random() * 11) + 1).padStart(2, '0');
+                const day = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+
+                txs.push({
+                    id: `45/${String(1000 + i).padStart(5, '0')}`,
+                    name: names[i % names.length] + (i > names.length ? ` ${Math.floor(i / names.length)}` : ''),
+                    branch,
+                    status,
+                    inspector,
+                    amount,
+                    date: `2026/${month}/${day}`,
+                    days,
+                    extra: notes[i % notes.length],
+                    logs: [{
+                        date: `2026/${month}/${day}`,
+                        user: 'النظام',
+                        action: 'تسجيل المعاملة في قاعدة البيانات'
+                    }]
+                });
+            }
+            return txs;
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function getFormattedTimestamp() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const h = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            return `${y}/${m}/${d} ${h}:${min}`;
+        }
+
+        function saveTransactionsToStorage() {
+            localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(allTransactions));
+            dbMeta.lastUpdated = getFormattedTimestamp();
+            localStorage.setItem(STORAGE_KEYS.DB_META, JSON.stringify(dbMeta));
+        }
+
+        function saveUsersToStorage() {
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
+            dbMeta.lastUpdated = getFormattedTimestamp();
+            localStorage.setItem(STORAGE_KEYS.DB_META, JSON.stringify(dbMeta));
+        }
+
+        function recordDbActivity(type, desc) {
+            dbMeta.lastUpdated = getFormattedTimestamp();
+            dbMeta.activities.unshift({
+                time: dbMeta.lastUpdated,
+                user: currentUser ? currentUser.fullName : 'النظام',
+                type,
+                desc
+            });
+            if (dbMeta.activities.length > 40) dbMeta.activities.pop();
+            localStorage.setItem(STORAGE_KEYS.DB_META, JSON.stringify(dbMeta));
+            if (document.getElementById('dbActivityLogList')) {
+                renderDatabasePanel();
+            }
+        }
+
+        function loadStateFromStorage() {
+            // Users
+            const storedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+            if (storedUsers) {
+                try {
+                    usersList = JSON.parse(storedUsers);
+                } catch (e) {
+                    usersList = JSON.parse(JSON.stringify(defaultUsers));
+                }
+            } else {
+                usersList = JSON.parse(JSON.stringify(defaultUsers));
+            }
+
+            // Transactions
+            const storedTx = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
+            if (storedTx) {
+                try {
+                    allTransactions = JSON.parse(storedTx);
+                } catch (e) {
+                    allTransactions = generateDefaultTransactions();
+                }
+            } else {
+                allTransactions = generateDefaultTransactions();
+            }
+
+            // DB Meta
+            const storedMeta = localStorage.getItem(STORAGE_KEYS.DB_META);
+            if (storedMeta) {
+                try {
+                    dbMeta = JSON.parse(storedMeta);
+                } catch (e) {
+                    dbMeta = { lastUpdated: getFormattedTimestamp(), activities: [] };
+                }
+            } else {
+                dbMeta = { lastUpdated: getFormattedTimestamp(), activities: [] };
+            }
+
+            // Save defaults if first run
+            if (!storedUsers) saveUsersToStorage();
+            if (!storedTx) saveTransactionsToStorage();
+        }
+
+        function resetSystemData() {
+            showConfirm(
+                'استعادة البيانات الافتراضية',
+                'سيتم إعادة تعيين كافة المعاملات وحسابات المستخدمين إلى الحالة الافتراضية. هل تود المتابعة؟',
+                () => {
+                    localStorage.removeItem(STORAGE_KEYS.USERS);
+                    localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+                    localStorage.removeItem(STORAGE_KEYS.SESSION);
+                    localStorage.removeItem(STORAGE_KEYS.DB_META);
+                    loadStateFromStorage();
+                    renderQuickLoginCards();
+                    showToast('تمت استعادة قاعدة البيانات الافتراضية بنجاح', 'success');
+                }
+            );
+        }
+
+        // ==================== AUTHENTICATION & RBAC ====================
+        function renderQuickLoginCards() {
+            const container = document.getElementById('quickLoginList');
+            if (!container) return;
+            container.innerHTML = usersList.filter(u => u.active).map(u => {
+                const rInfo = roleLabels[u.role] || roleLabels.viewer;
+                const scopeText = u.role === 'inspector'
+                    ? `قضايا: ${u.fullName}`
+                    : (u.branch === 'ALL' ? 'كافة الفروع' : `فرع ${u.branch}`);
+                return `
+                    <button type="button" onclick="quickLogin('${u.id}')" class="w-full text-right p-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 transition-all flex items-center justify-between group">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-slate-800 group-hover:bg-emerald-500/15 text-slate-300 group-hover:text-emerald-400 flex items-center justify-center font-bold text-xs transition-colors flex-shrink-0">
+                                <i data-lucide="${rInfo.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-white text-xs truncate">${u.fullName}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-md border font-bold ${rInfo.badge}">${rInfo.label}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">${scopeText} • دخول: <span class="font-mono text-slate-300">${u.username}</span></p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-left" class="w-4 h-4 text-slate-500 group-hover:text-emerald-400 group-hover:-translate-x-1 transition-all flex-shrink-0"></i>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const uname = document.getElementById('loginUsername').value.trim().toLowerCase();
+            const pwd = document.getElementById('loginPassword').value.trim();
+            const errBox = document.getElementById('loginError');
+
+            const user = usersList.find(u => u.username.toLowerCase() === uname && u.password === pwd);
+            if (!user) {
+                errBox.classList.remove('hidden');
+                document.getElementById('loginErrorText').innerText = 'بيانات الدخول غير صحيحة. يرجى التحقق والمحاولة مرة أخرى.';
+                return;
+            }
+            if (!user.active) {
+                errBox.classList.remove('hidden');
+                document.getElementById('loginErrorText').innerText = 'هذا الحساب موقوف حالياً. تواصل مع مدير النظام.';
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            loginAsUser(user);
+        }
+
+        function quickLogin(userId) {
+            const user = usersList.find(u => u.id === userId);
+            if (user) loginAsUser(user);
+        }
+
+        function loginAsUser(user, silent = false) {
+            currentUser = user;
+            localStorage.setItem(STORAGE_KEYS.SESSION, user.id);
+
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+
+            applyRolePermissionsUI();
+
+            if (!charts.branches) {
+                initCharts();
+            }
+
+            refreshAllViews();
+            switchTab('overview');
+
+            if (!silent) {
+                showToast(`مرحباً ${user.fullName} (${roleLabels[user.role].label})`, 'success');
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+            cancelImportPreview();
+            document.getElementById('appShell').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginPassword').value = '';
+            renderQuickLoginCards();
+        }
+
+        function applyRolePermissionsUI() {
+            const rInfo = roleLabels[currentUser.role] || roleLabels.viewer;
+
+            document.getElementById('currentUserName').innerText = currentUser.fullName;
+            document.getElementById('userAvatarBadge').innerText = currentUser.fullName.charAt(0);
+            const roleBadgeEl = document.getElementById('currentUserRoleBadge');
+            roleBadgeEl.innerText = rInfo.label;
+            roleBadgeEl.className = `inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-md border ${rInfo.badge}`;
+
+            let scopeDesc = 'النطاق: كافة الفروع';
+            if (currentUser.role === 'inspector') {
+                scopeDesc = `القضايا المسندة: ${currentUser.fullName}`;
+            } else if (currentUser.branch !== 'ALL') {
+                scopeDesc = `الفرع: ${currentUser.branch}`;
+            }
+            document.getElementById('currentUserScope').innerText = scopeDesc;
+
+            // Admin Nav Visibility
+            const adminNav = document.getElementById('adminNavSection');
+            if (currentUser.role === 'admin') {
+                adminNav.classList.remove('hidden');
+            } else {
+                adminNav.classList.add('hidden');
+            }
+
+            // Add Transaction Button
+            const btnAdd = document.getElementById('btnAddTransaction');
+            if (currentUser.role === 'admin' || currentUser.role === 'supervisor') {
+                btnAdd.classList.remove('hidden');
+            } else {
+                btnAdd.classList.add('hidden');
+            }
+
+            // Database Import Permissions
+            const canImport = canImportData();
+            const warnEl = document.getElementById('dbImportPermissionWarning');
+            const controlsEl = document.getElementById('dbImportControls');
+            const btnsEl = document.getElementById('dbImportButtonsRow');
+            const optReplace = document.getElementById('optReplaceAll');
+
+            if (canImport) {
+                warnEl.classList.add('hidden');
+                controlsEl.classList.remove('hidden');
+                btnsEl.classList.remove('hidden');
+                if (currentUser.role === 'admin') {
+                    optReplace.classList.remove('hidden');
+                } else {
+                    optReplace.classList.add('hidden');
+                    if (document.getElementById('importModeSelect').value === 'replace') {
+                        document.getElementById('importModeSelect').value = 'upsert';
+                    }
+                }
+            } else {
+                warnEl.classList.remove('hidden');
+                controlsEl.classList.add('hidden');
+                btnsEl.classList.add('hidden');
+            }
+
+            // Branch Filter
+            const branchSelect = document.getElementById('branchSelect');
+            if (currentUser.branch !== 'ALL') {
+                branchSelect.value = currentUser.branch;
+                branchSelect.disabled = true;
+            } else {
+                branchSelect.disabled = false;
+                branchSelect.value = 'ALL';
+            }
+
+            document.getElementById('searchInput').value = '';
+        }
+
+        function canImportData() {
+            return currentUser && (currentUser.role === 'admin' || currentUser.role === 'supervisor' || currentUser.role === 'inspector');
+        }
+
+        function canEditTransaction(tx) {
+            if (!currentUser) return false;
+            if (currentUser.role === 'admin') return true;
+            if (currentUser.role === 'supervisor') return tx.branch === currentUser.branch;
+            if (currentUser.role === 'inspector') return tx.inspector === currentUser.fullName;
+            return false;
+        }
+
+        function canDeleteTransaction() {
+            return currentUser && currentUser.role === 'admin';
+        }
+
+        function canEditFinancialAmount() {
+            return currentUser && (currentUser.role === 'admin' || currentUser.role === 'supervisor');
+        }
+
+        // ==================== DATA FILTERING ====================
+        function computeScopedAndFilteredData() {
+            scopedTransactions = allTransactions.filter(tx => {
+                if (!currentUser) return false;
+                if (currentUser.role === 'admin') return true;
+                if (currentUser.role === 'supervisor') {
+                    return tx.branch === currentUser.branch;
+                }
+                if (currentUser.role === 'inspector') {
+                    const branchMatch = currentUser.branch === 'ALL' || tx.branch === currentUser.branch;
+                    return branchMatch && tx.inspector === currentUser.fullName;
+                }
+                if (currentUser.role === 'viewer') {
+                    return currentUser.branch === 'ALL' || tx.branch === currentUser.branch;
+                }
+                return false;
+            });
+
+            const selectedBranch = document.getElementById('branchSelect').value;
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            filteredTransactions = scopedTransactions.filter(tx => {
+                const matchBranch = selectedBranch === 'ALL' || tx.branch === selectedBranch;
+                const matchQuery = !query ||
+                    (tx.id || '').toLowerCase().includes(query) ||
+                    (tx.name || '').toLowerCase().includes(query) ||
+                    (tx.inspector || '').toLowerCase().includes(query) ||
+                    (tx.status || '').toLowerCase().includes(query);
+                return matchBranch && matchQuery;
+            });
+        }
+
+        function refreshAllViews() {
+            computeScopedAndFilteredData();
+            updateSidebarBadges();
+            updateOverviewKPIs();
+            renderOverviewTable();
+            renderSubTables();
+            updateAllCharts();
+            renderDatabasePanel();
+            if (currentUser && currentUser.role === 'admin') {
+                renderUsersTable();
+            }
+            lucide.createIcons();
+        }
+
+        function onFilterChange() {
+            currentPage = 1;
+            refreshAllViews();
+        }
+
+        function updateSidebarBadges() {
+            document.getElementById('badge-overview').innerText = filteredTransactions.length;
+            document.getElementById('badge-crime').innerText = filteredTransactions.filter(x => x.status === 'محالة للجودة - جريمة').length;
+            document.getElementById('badge-violation').innerText = filteredTransactions.filter(x => x.status === 'محالة للجودة - مخالفة').length;
+            document.getElementById('badge-committee').innerText = filteredTransactions.filter(x => x.status === 'محالة للجنة').length;
+            document.getElementById('badge-returned').innerText = filteredTransactions.filter(x => x.status === 'معادة بملاحظات').length;
+            document.getElementById('badge-stopped').innerText = filteredTransactions.filter(x => x.status === 'توقف بت').length;
+            document.getElementById('badge-decisions').innerText = filteredTransactions.filter(x => x.status === 'القرارات الصادرة').length;
+            document.getElementById('badge-db-records').innerText = scopedTransactions.length;
+            document.getElementById('badge-users').innerText = usersList.length;
+        }
+
+        function updateOverviewKPIs() {
+            const total = filteredTransactions.length;
+            const sumAmount = filteredTransactions.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+            const commCount = filteredTransactions.filter(x => x.status === 'محالة للجنة').length;
+            const crimeCount = filteredTransactions.filter(x => x.status === 'محالة للجودة - جريمة').length;
+
+            document.getElementById('kpi-total').innerText = total;
+            document.getElementById('kpi-amount').innerText = (sumAmount / 1000000).toFixed(2) + 'M';
+            document.getElementById('kpi-amount-exact').innerText = sumAmount.toLocaleString('ar-SA') + ' ريال سعودي';
+            document.getElementById('kpi-committee').innerText = commCount;
+            const pct = total > 0 ? ((commCount / total) * 100).toFixed(1) : '0.0';
+            document.getElementById('kpi-committee-pct').innerText = `${pct}% من الإجمالي`;
+            document.getElementById('kpi-crimes').innerText = crimeCount;
+        }
+
+        // ==================== DATABASE MANAGEMENT ====================
+        function renderDatabasePanel() {
+            document.getElementById('dbStatTotal').innerText = allTransactions.length;
+            document.getElementById('dbStatScoped').innerText = scopedTransactions.length;
+
+            const rawBytes = new Blob([
+                localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '',
+                localStorage.getItem(STORAGE_KEYS.USERS) || ''
+            ]).size;
+            document.getElementById('dbStatSize').innerText = (rawBytes / 1024).toFixed(1) + ' KB';
+            document.getElementById('dbStatLastUpdated').innerText = dbMeta.lastUpdated || getFormattedTimestamp();
+
+            const scopeLabel = currentUser
+                ? (currentUser.role === 'admin' ? 'كافة السجلات (المنطقة)' : (currentUser.branch !== 'ALL' ? `فرع ${currentUser.branch}` : `قضايا ${currentUser.fullName}`))
+                : '-';
+            document.getElementById('dbExportScopeLabel').innerText = scopeLabel;
+            document.getElementById('dbExportCountLabel').innerText = `${filteredTransactions.length} سجل`;
+
+            const logList = document.getElementById('dbActivityLogList');
+            if (!dbMeta.activities || dbMeta.activities.length === 0) {
+                logList.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">لا توجد عمليات مسجلة في سجل قاعدة البيانات.</p>`;
+            } else {
+                logList.innerHTML = dbMeta.activities.map(act => {
+                    const icon = act.type === 'import' ? 'upload' : (act.type === 'export' ? 'download' : 'database');
+                    const color = act.type === 'import' ? 'text-sky-400 bg-sky-500/10' : (act.type === 'export' ? 'text-emerald-400 bg-emerald-500/10' : 'text-amber-400 bg-amber-500/10');
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="p-1.5 rounded-lg ${color} flex-shrink-0">
+                                    <i data-lucide="${icon}" class="w-3.5 h-3.5"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-slate-200 font-semibold truncate">${act.desc}</p>
+                                    <span class="text-[11px] text-slate-500">بواسطة: ${act.user}</span>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400 flex-shrink-0">${act.time}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function clearDbActivityLog() {
+            dbMeta.activities = [];
+            localStorage.setItem(STORAGE_KEYS.DB_META, JSON.stringify(dbMeta));
+            renderDatabasePanel();
+            lucide.createIcons();
+            showToast('تم مسح سجل عمليات قاعدة البيانات', 'success');
+        }
+
+        function exportDatabaseJSON() {
+            if (filteredTransactions.length === 0) {
+                showToast('لا توجد سجلات متاحة للتصدير', 'error');
+                return;
+            }
+
+            const payload = {
+                database: 'Makkah_Transactions_Portal_2026',
+                version: '3.0',
+                exportedAt: new Date().toISOString(),
+                exportedBy: currentUser ? currentUser.fullName : 'System',
+                role: currentUser ? currentUser.role : 'admin',
+                recordCount: filteredTransactions.length,
+                transactions: filteredTransactions
+            };
+
+            const jsonStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `قاعدة_بيانات_المعاملات_2026_${new Date().toISOString().slice(0, 10)}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            recordDbActivity('export', `تصدير نسخة قاعدة بيانات JSON (${filteredTransactions.length} سجل)`);
+            lucide.createIcons();
+            showToast(`تم تصدير ${filteredTransactions.length} سجل بصيغة JSON بنجاح`, 'success');
+        }
+
+        function exportFilteredXLSX() {
+            if (filteredTransactions.length === 0) {
+                showToast('لا توجد بيانات متاحة للتصدير', 'error');
+                return;
+            }
+
+            try {
+                if (typeof XLSX === 'undefined') {
+                    throw new Error('مكتبة SheetJS غير متوفرة حالياً');
+                }
+
+                const txRows = filteredTransactions.map(t => ({
+                    'رقم القيد': t.id,
+                    'اسم المنشأة': t.name || '',
+                    'الفرع': t.branch || '',
+                    'الحالة الإجرائية': t.status || '',
+                    'ناظر القضية': t.inspector || '',
+                    'المبلغ (ر.س)': Number(t.amount) || 0,
+                    'التاريخ': t.date || '',
+                    'الملاحظات': t.extra || ''
+                }));
+
+                const wsTransactions = XLSX.utils.json_to_sheet(txRows);
+                wsTransactions['!dir'] = 'rtl';
+                wsTransactions['!cols'] = [
+                    { wch: 16 }, { wch: 32 }, { wch: 20 }, { wch: 24 },
+                    { wch: 20 }, { wch: 16 }, { wch: 14 }, { wch: 42 }
+                ];
+
+                const totalAmount = filteredTransactions.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+                const summaryRows = [
+                    { 'التصنيف': 'إجمالي المعاملات', 'البيان': 'جميع المعاملات ضمن النطاق', 'العدد': filteredTransactions.length, 'إجمالي المبالغ (ر.س)': totalAmount },
+                    ...VALID_STATUSES.map(st => {
+                        const list = filteredTransactions.filter(x => x.status === st);
+                        const sum = list.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+                        return { 'التصنيف': 'حسب الحالة الإجرائية', 'البيان': st, 'العدد': list.length, 'إجمالي المبالغ (ر.س)': sum };
+                    }),
+                    ...VALID_BRANCHES.map(br => {
+                        const list = filteredTransactions.filter(x => x.branch === br);
+                        const sum = list.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+                        return { 'التصنيف': 'حسب الفرع', 'البيان': br, 'العدد': list.length, 'إجمالي المبالغ (ر.س)': sum };
+                    })
+                ];
+
+                const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+                wsSummary['!dir'] = 'rtl';
+                wsSummary['!cols'] = [
+                    { wch: 22 }, { wch: 30 }, { wch: 12 }, { wch: 22 }
+                ];
+
+                const wb = XLSX.utils.book_new();
+                wb.Workbook = { Views: [{ RTL: true }] };
+                XLSX.utils.book_append_sheet(wb, wsTransactions, 'المعاملات');
+                XLSX.utils.book_append_sheet(wb, wsSummary, 'الملخص الإحصائي');
+
+                const fileName = `تقرير_المعاملات_2026_${new Date().toISOString().slice(0, 10)}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+
+                recordDbActivity('export', `تصدير ملف إكسل (.xlsx) شامل (${filteredTransactions.length} سجل + ورقة ملخص)`);
+                lucide.createIcons();
+                showToast(`تم تصدير ${filteredTransactions.length} معاملة إلى ملف إكسل (.xlsx) بنجاح`, 'success');
+            } catch (err) {
+                showToast('تعذر تصدير ملف الإكسل: ' + err.message, 'error');
+            }
+        }
+
+        function downloadSampleExcelTemplate() {
+            try {
+                if (typeof XLSX === 'undefined') {
+                    throw new Error('مكتبة SheetJS غير متوفرة حالياً');
+                }
+
+                const sampleBranch = (currentUser && currentUser.branch !== 'ALL') ? currentUser.branch : 'جدة';
+                const sampleInspector = (currentUser && currentUser.role === 'inspector') ? currentUser.fullName : 'زايد الحامدي';
+                const todayStr = getFormattedTimestamp().slice(0, 10);
+
+                const templateRows = [
+                    {
+                        'رقم القيد': '45/09001',
+                        'اسم المنشأة': 'مؤسسة المثال التجارية الأولى',
+                        'الفرع': sampleBranch,
+                        'الحالة الإجرائية': 'محالة للجنة',
+                        'ناظر القضية': sampleInspector,
+                        'المبلغ (ر.س)': 0,
+                        'التاريخ': todayStr,
+                        'الملاحظات': 'سجل تجريبي مستورد عبر قالب إكسل'
+                    },
+                    {
+                        'رقم القيد': 'Q-2026-9002',
+                        'اسم المنشأة': 'شركة النموذج للخدمات المحدودة',
+                        'الفرع': sampleBranch,
+                        'الحالة الإجرائية': 'القرارات الصادرة',
+                        'ناظر القضية': sampleInspector,
+                        'المبلغ (ر.س)': 75000,
+                        'التاريخ': todayStr,
+                        'الملاحظات': 'قرار غرامة مالية معتمد'
+                    }
+                ];
+
+                const ws = XLSX.utils.json_to_sheet(templateRows);
+                ws['!dir'] = 'rtl';
+                ws['!cols'] = [
+                    { wch: 16 }, { wch: 32 }, { wch: 20 }, { wch: 24 },
+                    { wch: 20 }, { wch: 16 }, { wch: 14 }, { wch: 38 }
+                ];
+
+                const wb = XLSX.utils.book_new();
+                wb.Workbook = { Views: [{ RTL: true }] };
+                XLSX.utils.book_append_sheet(wb, ws, 'نموذج_المعاملات');
+
+                XLSX.writeFile(wb, 'نموذج_استيراد_المعاملات_2026.xlsx');
+                showToast('تم تحميل قالب إكسل (.xlsx) الجاهز للتعبئة', 'success');
+            } catch (err) {
+                showToast('تعذر إنشاء قالب الإكسل: ' + err.message, 'error');
+            }
+        }
+
+        function handleImportFileSelect(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            if (!canImportData()) {
+                showToast('غير مصرح لك باستيراد البيانات', 'error');
+                return;
+            }
+
+            const lowerName = file.name.toLowerCase();
+            const isExcel = lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls');
+            const isJson = lowerName.endsWith('.json');
+            const isCsv = lowerName.endsWith('.csv');
+
+            if (!isExcel && !isJson && !isCsv) {
+                showToast('يرجى اختيار ملف بصيغة .xlsx أو .xls أو .csv أو .json', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let rawItems = [];
+                    if (isExcel) {
+                        if (typeof XLSX === 'undefined') {
+                            throw new Error('مكتبة SheetJS غير متوفرة لقراءة ملف الإكسل');
+                        }
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+                            throw new Error('ملف الإكسل لا يحتوي على أوراق عمل');
+                        }
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        rawItems = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+                        if (!Array.isArray(rawItems) || rawItems.length === 0) {
+                            throw new Error(`ورقة العمل (${firstSheetName}) فارغة أو لا تحتوي على صفوف بيانات`);
+                        }
+                    } else if (isJson) {
+                        const parsed = JSON.parse(e.target.result);
+                        if (Array.isArray(parsed)) {
+                            rawItems = parsed;
+                        } else if (parsed && Array.isArray(parsed.transactions)) {
+                            rawItems = parsed.transactions;
+                        } else {
+                            throw new Error('صيغة ملف JSON غير مدعومة. يجب أن يحتوي الملف على مصفوفة transactions.');
+                        }
+                    } else if (isCsv) {
+                        rawItems = parseCSVToObjects(e.target.result);
+                    }
+
+                    prepareImportPreview(rawItems, file.name);
+                } catch (err) {
+                    showToast('خطأ في قراءة الملف: ' + err.message, 'error');
+                }
+            };
+
+            if (isExcel) {
+                reader.readAsArrayBuffer(file);
+            } else {
+                reader.readAsText(file, 'UTF-8');
+            }
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        cur += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(cur.trim());
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            result.push(cur.trim());
+            return result;
+        }
+
+        function parseCSVToObjects(csvText) {
+            const cleaned = csvText.replace(/^\uFEFF/, '');
+            const lines = cleaned.split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (lines.length < 2) {
+                throw new Error('ملف CSV فارغ أو لا يحتوي على صفوف بيانات');
+            }
+
+            const headers = parseCSVLine(lines[0]);
+            const rows = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const cols = parseCSVLine(lines[i]);
+                if (cols.length === 0 || !cols[0]) continue;
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    obj[h] = cols[idx] !== undefined ? cols[idx] : '';
+                });
+                rows.push(obj);
+            }
+            return rows;
+        }
+
+        function normalizeImportedRecord(raw) {
+            const id = String(raw.id || raw['رقم القيد'] || raw['رقم القرار'] || '').trim();
+            const name = String(raw.name || raw['اسم المنشأة'] || '').trim();
+            let branch = String(raw.branch || raw['الفرع'] || '').trim();
+            let status = String(raw.status || raw['الحالة الإجرائية'] || raw['الحالة'] || 'محالة للجنة').trim();
+            let inspector = String(raw.inspector || raw['ناظر القضية'] || raw['معتمد / ناظر القضية'] || 'زايد الحامدي').trim();
+            const amountRaw = String(raw.amount ?? raw['المبلغ (ر.س)'] ?? raw['المبلغ'] ?? '0').replace(/,/g, '');
+            const amount = Math.max(0, Number(amountRaw) || 0);
+            const date = String(raw.date || raw['التاريخ'] || getFormattedTimestamp().slice(0, 10)).trim();
+            const extra = String(raw.extra || raw.notes || raw['الملاحظات'] || 'مستورد من قاعدة بيانات خارجية').trim();
+            const days = Number(raw.days) || 1;
+
+            if (!id || !name) return null;
+
+            if (!VALID_BRANCHES.includes(branch)) {
+                branch = (currentUser && currentUser.branch !== 'ALL') ? currentUser.branch : 'العاصمة المقدسة';
+            }
+            if (!VALID_STATUSES.includes(status)) {
+                status = 'محالة للجنة';
+            }
+
+            return {
+                id,
+                name,
+                branch,
+                status,
+                inspector,
+                amount,
+                date,
+                days,
+                extra,
+                logs: Array.isArray(raw.logs) && raw.logs.length > 0 ? raw.logs : [{
+                    date: getFormattedTimestamp().slice(0, 10),
+                    user: currentUser ? currentUser.fullName : 'النظام',
+                    action: 'استيراد السجل إلى قاعدة البيانات'
+                }]
+            };
+        }
+
+        function prepareImportPreview(rawItems, fileName) {
+            const validRecords = [];
+            let skippedScopeCount = 0;
+            let invalidCount = 0;
+
+            rawItems.forEach(raw => {
+                const norm = normalizeImportedRecord(raw);
+                if (!norm) {
+                    invalidCount++;
+                    return;
+                }
+
+                if (currentUser.role === 'supervisor' && norm.branch !== currentUser.branch) {
+                    skippedScopeCount++;
+                    return;
+                }
+                if (currentUser.role === 'inspector' && norm.inspector !== currentUser.fullName) {
+                    skippedScopeCount++;
+                    return;
+                }
+
+                validRecords.push(norm);
+            });
+
+            if (validRecords.length === 0) {
+                showToast('لم يتم العثور على سجلات صالحة ضمن نطاق صلاحياتك في الملف المحدد', 'error');
+                return;
+            }
+
+            pendingImportRecords = validRecords;
+
+            const previewPanel = document.getElementById('importPreviewPanel');
+            const summaryEl = document.getElementById('importPreviewSummary');
+            const warningsBox = document.getElementById('importWarningsBox');
+            const tbody = document.getElementById('importPreviewTableBody');
+
+            summaryEl.innerText = `الملف: ${fileName} • جاهز للاستيراد: ${validRecords.length} سجل صالح`;
+
+            let warnings = [];
+            if (skippedScopeCount > 0) {
+                warnings.push(`تم استبعاد ${skippedScopeCount} سجل لأنها خارج نطاق فرعك أو مهامك الوظيفية.`);
+            }
+            if (invalidCount > 0) {
+                warnings.push(`تم تجاهل ${invalidCount} صف لعدم اكتمال رقم القيد أو اسم المنشأة.`);
+            }
+
+            if (warnings.length > 0) {
+                warningsBox.innerText = 'تنبيه الصلاحيات والتدقيق: ' + warnings.join(' ');
+                warningsBox.classList.remove('hidden');
+            } else {
+                warningsBox.classList.add('hidden');
+            }
+
+            tbody.innerHTML = validRecords.slice(0, 25).map(r => `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="p-3 font-mono font-bold text-slate-300">${r.id}</td>
+                    <td class="p-3 font-bold text-white">${r.name}</td>
+                    <td class="p-3 text-slate-300">${r.branch}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${getStatusBadgeClass(r.status)}">${r.status}</span></td>
+                    <td class="p-3 text-slate-400">${r.inspector}</td>
+                    <td class="p-3 font-bold text-emerald-400">${r.amount > 0 ? r.amount.toLocaleString('ar-SA') : '-'}</td>
+                </tr>
+            `).join('');
+
+            previewPanel.classList.remove('hidden');
+            previewPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            lucide.createIcons();
+        }
+
+        function cancelImportPreview() {
+            pendingImportRecords = [];
+            const panel = document.getElementById('importPreviewPanel');
+            if (panel) panel.classList.add('hidden');
+        }
+
+        function commitImportedRecords() {
+            if (!pendingImportRecords || pendingImportRecords.length === 0) return;
+
+            const mode = document.getElementById('importModeSelect').value;
+
+            if (mode === 'replace') {
+                if (currentUser.role !== 'admin') {
+                    showToast('وضع الاستبدال الكامل متاح لمدير النظام فقط', 'error');
+                    return;
+                }
+                showConfirm(
+                    'استبدال كامل قاعدة البيانات',
+                    `سيتم مسح كافة السجلات الحالية (${allTransactions.length}) واستبدالها بـ (${pendingImportRecords.length}) سجل مستورد. هل أنت متأكد؟`,
+                    () => executeImportCommit('replace')
+                );
+                return;
+            }
+
+            executeImportCommit(mode);
+        }
+
+        function executeImportCommit(mode) {
+            let addedCount = 0;
+            let updatedCount = 0;
+            let skippedCount = 0;
+
+            if (mode === 'replace') {
+                allTransactions = [...pendingImportRecords];
+                addedCount = pendingImportRecords.length;
+            } else {
+                const indexMap = new Map();
+                allTransactions.forEach((tx, idx) => indexMap.set(tx.id, idx));
+
+                pendingImportRecords.forEach(rec => {
+                    if (indexMap.has(rec.id)) {
+                        if (mode === 'upsert') {
+                            const existingIdx = indexMap.get(rec.id);
+                            const existing = allTransactions[existingIdx];
+                            if (canEditTransaction(existing)) {
+                                const mergedLogs = [...(existing.logs || []), {
+                                    date: getFormattedTimestamp().slice(0, 10),
+                                    user: currentUser.fullName,
+                                    action: 'تحديث بيانات السجل عبر الاستيراد'
+                                }];
+                                allTransactions[existingIdx] = { ...existing, ...rec, logs: mergedLogs };
+                                updatedCount++;
+                            } else {
+                                skippedCount++;
+                            }
+                        } else {
+                            skippedCount++;
+                        }
+                    } else {
+                        allTransactions.unshift(rec);
+                        indexMap.set(rec.id, 0);
+                        addedCount++;
+                    }
+                });
+            }
+
+            saveTransactionsToStorage();
+            recordDbActivity('import', `استيراد بيانات (${mode}): إضافة ${addedCount}، تحديث ${updatedCount}، تجاهل ${skippedCount}`);
+            cancelImportPreview();
+            refreshAllViews();
+            showToast(`تم الحفظ في قاعدة البيانات: إضافة ${addedCount} وتحديث ${updatedCount} سجل`, 'success');
+        }
+
+        // ==================== NAVIGATION ====================
+        function switchTab(tabId) {
+            if (tabId === 'users' && (!currentUser || currentUser.role !== 'admin')) {
+                showToast('غير مصرح لك بالوصول إلى إدارة المستخدمين', 'error');
+                return;
+            }
+
+            activeTab = tabId;
+            document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('nav-active'));
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) activeNav.classList.add('nav-active');
+
+            const filterBar = document.getElementById('globalFilterBar');
+            if (tabId === 'users' || tabId === 'database') {
+                filterBar.classList.add('hidden');
+            } else {
+                filterBar.classList.remove('hidden');
+            }
+
+            const pageTitles = {
+                'overview': 'الصفحة الرئيسية (نظرة عامة)',
+                'crime': 'محالة للجودة - جريمة (التستر التجاري)',
+                'violation': 'محالة للجودة - قسم المخالفات',
+                'committee': 'المعاملات المحالة للجنة',
+                'returned': 'المعاملات المعادة بملاحظات',
+                'stopped': 'المعاملات المتوقف البت فيها',
+                'decisions': 'القرارات الصادرة والمبالغ',
+                'database': 'إدارة قاعدة البيانات والاستيراد والتصدير',
+                'users': 'إدارة المستخدمين والصلاحيات'
+            };
+            document.getElementById('headerPageTitle').innerText = pageTitles[tabId] || 'لوحة التحكم';
+            toggleSidebar(false);
+        }
+
+        function toggleSidebar(show) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (show) {
+                sidebar.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function toggleDisplayMode(mode) {
+            const chartBlocks = document.querySelectorAll('.charts-block');
+            const tableBlocks = document.querySelectorAll('.tables-block');
+
+            const btnBoth = document.getElementById('btn-mode-both');
+            const btnCharts = document.getElementById('btn-mode-charts');
+            const btnTables = document.getElementById('btn-mode-tables');
+
+            [btnBoth, btnCharts, btnTables].forEach(b => {
+                b.classList.remove('bg-emerald-600', 'text-white');
+                b.classList.add('text-slate-400');
+            });
+
+            if (mode === 'both') {
+                chartBlocks.forEach(b => b.classList.remove('hidden'));
+                tableBlocks.forEach(b => b.classList.remove('hidden'));
+                btnBoth.classList.add('bg-emerald-600', 'text-white');
+                btnBoth.classList.remove('text-slate-400');
+            } else if (mode === 'charts') {
+                chartBlocks.forEach(b => b.classList.remove('hidden'));
+                tableBlocks.forEach(b => b.classList.add('hidden'));
+                btnCharts.classList.add('bg-emerald-600', 'text-white');
+                btnCharts.classList.remove('text-slate-400');
+            } else if (mode === 'tables') {
+                chartBlocks.forEach(b => b.classList.add('hidden'));
+                tableBlocks.forEach(b => b.classList.remove('hidden'));
+                btnTables.classList.add('bg-emerald-600', 'text-white');
+                btnTables.classList.remove('text-slate-400');
+            }
+        }
+
+        // ==================== TABLES RENDERING ====================
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'القرارات الصادرة': return 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                case 'محالة للجنة': return 'bg-sky-500/20 text-sky-300 border border-sky-500/30';
+                case 'محالة للجودة - جريمة': return 'bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                case 'محالة للجودة - مخالفة': return 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                case 'معادة بملاحظات': return 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+                default: return 'bg-slate-800 text-slate-300 border border-slate-700';
+            }
+        }
+
+        function onPageSizeChange() {
+            pageSize = parseInt(document.getElementById('pageSizeSelect').value);
+            currentPage = 1;
+            renderOverviewTable();
+        }
+
+        function renderOverviewTable() {
+            const tbody = document.getElementById('overviewTableBody');
+            tbody.innerHTML = '';
+
+            const start = (currentPage - 1) * pageSize;
+            const end = Math.min(start + pageSize, filteredTransactions.length);
+            const items = filteredTransactions.slice(start, end);
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-500">لا توجد معاملات مطابقة ضمن نطاق الصلاحية والبحث</td></tr>`;
+                document.getElementById('paginationInfo').innerText = 'عرض 0 من 0';
+                document.getElementById('paginationControls').innerHTML = '';
+                return;
+            }
+
+            items.forEach(item => {
+                const editable = canEditTransaction(item);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition-colors cursor-pointer';
+                tr.onclick = () => showModal(item.id);
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-mono text-xs font-bold text-slate-300">${item.id}</td>
+                    <td class="py-3 px-4 font-bold text-white">${item.name}</td>
+                    <td class="py-3 px-4"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md text-xs font-medium">${item.branch}</span></td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusBadgeClass(item.status)}">${item.status}</span></td>
+                    <td class="py-3 px-4 text-xs text-slate-400">${item.inspector}</td>
+                    <td class="py-3 px-4 font-bold text-white">${item.amount > 0 ? Number(item.amount).toLocaleString('ar-SA') : '-'}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${editable ? 'bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25' : 'bg-slate-800 text-slate-300 hover:text-white'}">
+                            <i data-lucide="${editable ? 'edit-3' : 'eye'}" class="w-3.5 h-3.5"></i>
+                            <span>${editable ? 'تحديث' : 'عرض'}</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('paginationInfo').innerText = `عرض ${start + 1} إلى ${end} من أصل ${filteredTransactions.length} معاملة`;
+            
+            const totalPages = Math.ceil(filteredTransactions.length / pageSize);
+            let btnHTML = '';
+            btnHTML += `<button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled class="opacity-30 cursor-not-allowed px-3 py-1 bg-slate-800 text-slate-400 rounded-lg"' : 'class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold"'}>السابق</button>`;
+            btnHTML += `<span class="px-3 py-1 font-bold text-slate-300">${currentPage} / ${totalPages}</span>`;
+            btnHTML += `<button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled class="opacity-30 cursor-not-allowed px-3 py-1 bg-slate-800 text-slate-400 rounded-lg"' : 'class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold"'}>التالي</button>`;
+
+            document.getElementById('paginationControls').innerHTML = btnHTML;
+        }
+
+        function goToPage(page) {
+            const totalPages = Math.ceil(filteredTransactions.length / pageSize);
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderOverviewTable();
+                lucide.createIcons();
+            }
+        }
+
+        function renderSubTables() {
+            // CRIMES
+            const crimeItems = filteredTransactions.filter(x => x.status === 'محالة للجودة - جريمة');
+            document.getElementById('crimeHeaderCount').innerText = crimeItems.length;
+            const sortedCrimes = [...crimeItems].sort((a, b) => (b.days || 30) - (a.days || 30));
+
+            document.getElementById('crimeTableBody').innerHTML = sortedCrimes.length ? sortedCrimes.map((c, i) => `
+                <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="showModal('${c.id}')">
+                    <td class="p-3.5 font-bold text-slate-500 text-xs">${i + 1}</td>
+                    <td class="p-3.5 font-mono text-xs font-bold text-slate-300">${c.id}</td>
+                    <td class="p-3.5 font-bold text-white">${c.name}</td>
+                    <td class="p-3.5 text-xs"><span class="bg-slate-800 text-slate-300 px-2 py-1 rounded">${c.branch}</span></td>
+                    <td class="p-3.5 text-xs text-slate-400">${c.inspector}</td>
+                    <td class="p-3.5 text-xs text-slate-400">${c.date}</td>
+                    <td class="p-3.5"><span class="bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold px-2.5 py-1 rounded-full">${c.days || 30} يوم</span></td>
+                    <td class="p-3.5 text-center"><i data-lucide="eye" class="w-4 h-4 text-slate-400 mx-auto"></i></td>
+                </tr>
+            `).join('') : `<tr><td colspan="8" class="text-center py-6 text-slate-500">لا توجد قضايا جرائم ضمن النطاق المحدد</td></tr>`;
+
+            const highlightsEl = document.getElementById('crimeHighlightsCard');
+            if (sortedCrimes.length > 0) {
+                const top1 = sortedCrimes[0];
+                const top2 = sortedCrimes[1];
+                highlightsEl.innerHTML = `
+                    <h3 class="font-bold text-white border-b border-slate-800 pb-3">أبرز مؤشرات الجرائم</h3>
+                    <div class="space-y-3 mt-2">
+                        <div class="bg-rose-900/20 p-3 rounded-xl border border-rose-500/20">
+                            <span class="text-xs text-rose-400 font-bold block">أطول مدة بقاء</span>
+                            <p class="text-lg font-black text-white mt-0.5">${top1.days || 30} يوم</p>
+                            <span class="text-xs text-slate-300 font-semibold">${top1.name}</span>
+                        </div>
+                        ${top2 ? `
+                        <div class="bg-amber-900/20 p-3 rounded-xl border border-amber-500/20">
+                            <span class="text-xs text-amber-400 font-bold block">ثاني أطول مدة</span>
+                            <p class="text-lg font-black text-white mt-0.5">${top2.days || 30} يوم</p>
+                            <span class="text-xs text-slate-300 font-semibold">${top2.name}</span>
+                        </div>` : ''}
+                        <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
+                            <span class="text-xs text-slate-400 font-medium block">إجمالي القضايا المعروضة</span>
+                            <p class="text-base font-bold text-white mt-0.5">${sortedCrimes.length} قضايا</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                highlightsEl.innerHTML = `<div class="text-center text-slate-500 text-xs py-10">لا توجد بيانات لعرض المؤشرات</div>`;
+            }
+
+            // VIOLATIONS
+            const violItems = filteredTransactions.filter(x => x.status === 'محالة للجودة - مخالفة');
+            document.getElementById('violationTableBody').innerHTML = violItems.length ? violItems.map(v => `
+                <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="showModal('${v.id}')">
+                    <td class="p-3.5 font-mono text-xs font-bold text-slate-300">${v.id}</td>
+                    <td class="p-3.5 font-bold text-white">${v.name}</td>
+                    <td class="p-3.5 text-xs"><span class="bg-slate-800 text-slate-300 px-2 py-1 rounded">${v.branch}</span></td>
+                    <td class="p-3.5 text-xs text-slate-400">${v.inspector}</td>
+                    <td class="p-3.5 text-xs text-slate-400">${v.date}</td>
+                    <td class="p-3.5 text-xs text-amber-300">${v.extra || '-'}</td>
+                    <td class="p-3.5 text-center"><i data-lucide="eye" class="w-4 h-4 text-slate-400 mx-auto"></i></td>
+                </tr>
+            `).join('') : `<tr><td colspan="7" class="text-center py-6 text-slate-500">لا توجد مخالفات قيد التدقيق ضمن النطاق</td></tr>`;
+
+            // COMMITTEE
+            const commItems = filteredTransactions.filter(x => x.status === 'محالة للجنة');
+            document.getElementById('commCardCount').innerText = `${commItems.length} معاملة`;
+            const branchCounts = {};
+            commItems.forEach(c => branchCounts[c.branch] = (branchCounts[c.branch] || 0) + 1);
+            const topCommBr = Object.entries(branchCounts).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('commTopBranch').innerText = topCommBr ? `${topCommBr[0]} (${topCommBr[1]})` : '-';
+
+            document.getElementById('committeeTableBody').innerHTML = commItems.length ? commItems.map(c => `
+                <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="showModal('${c.id}')">
+                    <td class="p-3.5 font-mono text-xs font-bold text-slate-300">${c.id}</td>
+                    <td class="p-3.5 font-bold text-white">${c.name}</td>
+                    <td class="p-3.5 text-xs"><span class="bg-slate-800 text-slate-300 px-2 py-1 rounded">${c.branch}</span></td>
+                    <td class="p-3.5 text-xs text-slate-400">${c.date}</td>
+                    <td class="p-3.5 text-xs text-slate-400">${c.inspector}</td>
+                    <td class="p-3.5 text-xs text-sky-300">${c.extra || '-'}</td>
+                    <td class="p-3.5 text-center"><i data-lucide="eye" class="w-4 h-4 text-slate-400 mx-auto"></i></td>
+                </tr>
+            `).join('') : `<tr><td colspan="7" class="text-center py-6 text-slate-500">لا توجد معاملات محالة للجنة ضمن النطاق</td></tr>`;
+
+            // RETURNED
+            const retItems = filteredTransactions.filter(x => x.status === 'معادة بملاحظات');
+            document.getElementById('returnedHeaderCount').innerText = retItems.length;
+            document.getElementById('returnedTableBody').innerHTML = retItems.length ? retItems.map(r => `
+                <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="showModal('${r.id}')">
+                    <td class="p-3.5 font-mono text-xs font-bold text-slate-300">${r.id}</td>
+                    <td class="p-3.5 font-bold text-white">${r.name}</td>
+                    <td class="p-3.5 text-xs"><span class="bg-slate-800 text-slate-300 px-2 py-1 rounded">${r.branch}</span></td>
+                    <td class="p-3.5 text-xs text-slate-400">${r.inspector}</td>
+                    <td class="p-3.5 text-xs text-slate-400">${r.date}</td>
+                    <td class="p-3.5 text-xs text-indigo-300 font-medium">${r.extra || '-'}</td>
+                    <td class="p-3.5 text-center"><i data-lucide="eye" class="w-4 h-4 text-slate-400 mx-auto"></i></td>
+                </tr>
+            `).join('') : `<tr><td colspan="7" class="text-center py-6 text-slate-500">لا توجد معاملات معادة بملاحظات ضمن النطاق</td></tr>`;
+
+            // STOPPED
+            const stopItems = filteredTransactions.filter(x => x.status === 'توقف بت');
+            document.getElementById('stoppedCardCount').innerText = `${stopItems.length} قضايا`;
+            document.getElementById('stoppedTableBody').innerHTML = stopItems.length ? stopItems.map(s => `
+                <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="showModal('${s.id}')">
+                    <td class="p-3.5 font-mono text-xs font-bold text-slate-300">${s.id}</td>
+                    <td class="p-3.5 font-bold text-white">${s.name}</td>
+                    <td class="p-3.5 text-xs"><span class="bg-slate-800 text-slate-300 px-2 py-1 rounded">${s.branch}</span></td>
+                    <td class="p-3.5 text-xs text-slate-300 font-medium">${s.extra || '-'}</td>
+                    <td class="p-3.5 text-center"><i data-lucide="eye" class="w-4 h-4 text-slate-400 mx-auto"></i></td>
+                </tr>
+            `).join('') : `<tr><td colspan="5" class="text-center py-6 text-slate-500">لا توجد معاملات متوقفة ضمن النطاق</td></tr>`;
+
+            // DECISIONS
+            const decItems = filteredTransactions.filter(x => x.status === 'القرارات الصادرة');
+            const totalDecSum = decItems.reduce((acc, c) => acc + (Number(c.amount) || 0), 0);
+            const avgDec = decItems.length > 0 ? Math.round(totalDecSum / decItems.length) : 0;
+
+            document.getElementById('decTotalAmount').innerText = totalDecSum.toLocaleString('ar-SA');
+            document.getElementById('decTotalCountText').innerText = `عن ${decItems.length} قراراً صادراً`;
+            document.getElementById('decAvgAmount').innerText = avgDec.toLocaleString('ar-SA');
+
+            const decBranchSums = {};
+            decItems.forEach(d => decBranchSums[d.branch] = (decBranchSums[d.branch] || 0) + (Number(d.amount) || 0));
+            const topDecBr = Object.entries(decBranchSums).sort((a, b) => b[1] - a[1])[0];
+            if (topDecBr && totalDecSum > 0) {
+                document.getElementById('decTopBranch').innerText = topDecBr[0];
+                document.getElementById('decTopBranchPct').innerText = `بنسبة ${Math.round((topDecBr[1] / totalDecSum) * 100)}% من المبالغ`;
+            } else {
+                document.getElementById('decTopBranch').innerText = '-';
+                document.getElementById('decTopBranchPct').innerText = '-';
+            }
+
+            const sortedDecs = [...decItems].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
+            document.getElementById('decisionsTableBody').innerHTML = sortedDecs.length ? sortedDecs.slice(0, 30).map(d => `
+                <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="showModal('${d.id}')">
+                    <td class="p-3.5 font-mono text-xs font-bold text-emerald-400">${d.id}</td>
+                    <td class="p-3.5 font-bold text-white">${d.name}</td>
+                    <td class="p-3.5 text-xs"><span class="bg-slate-800 text-slate-300 px-2 py-1 rounded">${d.branch}</span></td>
+                    <td class="p-3.5 text-xs text-slate-400">${d.inspector}</td>
+                    <td class="p-3.5 text-xs text-slate-400">${d.date}</td>
+                    <td class="p-3.5 font-black text-emerald-400">${Number(d.amount).toLocaleString('ar-SA')} ر.س</td>
+                    <td class="p-3.5 text-center"><i data-lucide="eye" class="w-4 h-4 text-slate-400 mx-auto"></i></td>
+                </tr>
+            `).join('') : `<tr><td colspan="7" class="text-center py-6 text-slate-500">لا توجد قرارات صادرة ضمن النطاق</td></tr>`;
+        }
+
+        // ==================== TRANSACTION MODAL ====================
+        function showModal(txId) {
+            const item = allTransactions.find(t => t.id === txId);
+            if (!item) return;
+
+            selectedTxId = txId;
+            const editable = canEditTransaction(item);
+            const deletable = canDeleteTransaction();
+            const canEditAmount = canEditFinancialAmount();
+
+            document.getElementById('modalSubId').innerText = `رقم القيد / القرار: ${item.id} • الفرع: ${item.branch}`;
+
+            const modal = document.getElementById('detailsModal');
+            const container = document.getElementById('modalContainer');
+            const content = document.getElementById('modalContent');
+            const saveBtn = document.getElementById('btnSaveTransactionChanges');
+            const leftActions = document.getElementById('modalLeftActions');
+
+            if (editable) {
+                saveBtn.classList.remove('hidden');
+            } else {
+                saveBtn.classList.add('hidden');
+            }
+
+            if (deletable) {
+                leftActions.innerHTML = `
+                    <button onclick="confirmDeleteTransaction('${item.id}')" class="bg-rose-500/15 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/30 font-bold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>حذف المعاملة</span>
+                    </button>
+                `;
+            } else {
+                leftActions.innerHTML = '';
+            }
+
+            const inspectors = ['زايد الحامدي', 'حنان جيلان', 'أحمد الثقفي', 'عبدالله القرشي', 'د. خالد السالم'];
+            if (!inspectors.includes(item.inspector)) inspectors.push(item.inspector);
+
+            const logsHTML = (item.logs && item.logs.length > 0)
+                ? item.logs.slice().reverse().map(log => `
+                    <div class="flex items-start gap-2.5 text-xs border-r-2 border-emerald-500/50 pr-3 py-1">
+                        <div class="flex-1">
+                            <p class="text-slate-200 font-semibold">${log.action}</p>
+                            <span class="text-[10px] text-slate-400">${log.user} • ${log.date}</span>
+                        </div>
+                    </div>
+                `).join('')
+                : `<p class="text-xs text-slate-500">لا يوجد سجل حركات سابق.</p>`;
+
+            content.innerHTML = `
+                <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">اسم المنشأة</span>
+                        <h4 class="font-black text-white text-base">${item.name}</h4>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold self-start sm:self-auto ${getStatusBadgeClass(item.status)}">
+                        ${item.status}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="p-3 bg-slate-800/40 border border-slate-700/60 rounded-xl">
+                        <label class="text-[11px] text-slate-400 font-bold block mb-1.5">الحالة الإجرائية (المسار)</label>
+                        ${editable ? `
+                            <select id="editTxStatus" class="w-full bg-slate-950 border border-slate-700 text-white text-xs rounded-lg p-2 focus:ring-2 focus:ring-emerald-500">
+                                ${VALID_STATUSES.map(st => `<option value="${st}" ${st === item.status ? 'selected' : ''}>${st}</option>`).join('')}
+                            </select>
+                        ` : `<span class="font-bold text-emerald-400 text-xs">${item.status}</span>`}
+                    </div>
+
+                    <div class="p-3 bg-slate-800/40 border border-slate-700/60 rounded-xl">
+                        <label class="text-[11px] text-slate-400 font-bold block mb-1.5">ناظر القضية / المكلف</label>
+                        ${(currentUser.role === 'admin' || currentUser.role === 'supervisor') ? `
+                            <select id="editTxInspector" class="w-full bg-slate-950 border border-slate-700 text-white text-xs rounded-lg p-2 focus:ring-2 focus:ring-emerald-500">
+                                ${inspectors.map(ins => `<option value="${ins}" ${ins === item.inspector ? 'selected' : ''}>${ins}</option>`).join('')}
+                            </select>
+                        ` : `<span class="font-bold text-white text-xs">${item.inspector}</span>`}
+                    </div>
+
+                    <div class="p-3 bg-slate-800/40 border border-slate-700/60 rounded-xl">
+                        <label class="text-[11px] text-slate-400 font-bold block mb-1.5">مبلغ الغرامة المالية (ر.س)</label>
+                        ${canEditAmount ? `
+                            <input type="number" id="editTxAmount" min="0" value="${item.amount || 0}" class="w-full bg-slate-950 border border-slate-700 text-white text-xs rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 font-mono">
+                        ` : `<span class="font-bold text-white text-xs">${item.amount > 0 ? Number(item.amount).toLocaleString('ar-SA') + ' ر.س' : 'غير محدد / مقيد بالصلاحية'}</span>`}
+                    </div>
+
+                    <div class="p-3 bg-slate-800/40 border border-slate-700/60 rounded-xl">
+                        <span class="text-[11px] text-slate-400 font-bold block mb-1.5">الفرع وتاريخ القيد</span>
+                        <span class="font-bold text-white text-xs">${item.branch} • ${item.date}</span>
+                    </div>
+                </div>
+
+                <div class="p-3.5 bg-slate-800/40 border border-slate-700/60 rounded-xl">
+                    <label class="text-xs text-emerald-400 font-bold block mb-1.5">ملاحظات وتوجيهات المعاملة:</label>
+                    ${editable ? `
+                        <textarea id="editTxNotes" rows="2" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-500">${item.extra || ''}</textarea>
+                    ` : `<p class="text-xs text-slate-300 leading-relaxed">${item.extra || 'لا توجد ملاحظات إضافية'}</p>`}
+                </div>
+
+                <div class="p-3.5 bg-slate-950/70 border border-slate-800 rounded-xl space-y-2.5">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                        <i data-lucide="history" class="w-4 h-4 text-emerald-400"></i>
+                        <span>سجل تتبع الإجراءات والتحديثات (Audit Log)</span>
+                    </div>
+                    <div class="space-y-2 max-h-36 overflow-y-auto pr-1">
+                        ${logsHTML}
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => {
+                container.classList.remove('scale-95', 'opacity-0');
+                container.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function saveTransactionEdits() {
+            const idx = allTransactions.findIndex(t => t.id === selectedTxId);
+            if (idx === -1) return;
+
+            const item = allTransactions[idx];
+            if (!canEditTransaction(item)) {
+                showToast('ليس لديك صلاحية تعديل هذه المعاملة', 'error');
+                return;
+            }
+
+            const newStatusEl = document.getElementById('editTxStatus');
+            const newInspectorEl = document.getElementById('editTxInspector');
+            const newAmountEl = document.getElementById('editTxAmount');
+            const newNotesEl = document.getElementById('editTxNotes');
+
+            const oldStatus = item.status;
+            const oldAmount = Number(item.amount) || 0;
+
+            const updatedStatus = newStatusEl ? newStatusEl.value : item.status;
+            const updatedInspector = newInspectorEl ? newInspectorEl.value : item.inspector;
+            const updatedAmount = newAmountEl ? (Number(newAmountEl.value) || 0) : oldAmount;
+            const updatedNotes = newNotesEl ? newNotesEl.value.trim() : item.extra;
+
+            let changes = [];
+            if (updatedStatus !== oldStatus) changes.push(`تغيير الحالة إلى (${updatedStatus})`);
+            if (updatedInspector !== item.inspector) changes.push(`إسناد إلى (${updatedInspector})`);
+            if (updatedAmount !== oldAmount) changes.push(`تحديث المبلغ إلى ${updatedAmount.toLocaleString('ar-SA')} ر.س`);
+            if (updatedNotes !== item.extra) changes.push(`تحديث الملاحظات`);
+
+            if (changes.length === 0) {
+                closeModal();
+                return;
+            }
+
+            item.status = updatedStatus;
+            item.inspector = updatedInspector;
+            item.amount = updatedAmount;
+            item.extra = updatedNotes;
+
+            if (!item.logs) item.logs = [];
+            const nowStr = new Date().toLocaleDateString('en-CA').replace(/-/g, '/');
+            item.logs.push({
+                date: nowStr,
+                user: `${currentUser.fullName} (${roleLabels[currentUser.role].label})`,
+                action: changes.join(' • ')
+            });
+
+            saveTransactionsToStorage();
+            refreshAllViews();
+            closeModal();
+            showToast('تم حفظ التعديلات وتحديث قاعدة البيانات بنجاح', 'success');
+        }
+
+        function confirmDeleteTransaction(txId) {
+            if (!canDeleteTransaction()) return;
+            showConfirm(
+                'حذف المعاملة نهائياً',
+                `هل أنت متأكد من حذف المعاملة رقم (${txId}) من قاعدة البيانات؟ لا يمكن التراجع عن هذا الإجراء.`,
+                () => {
+                    allTransactions = allTransactions.filter(t => t.id !== txId);
+                    saveTransactionsToStorage();
+                    recordDbActivity('delete', `حذف المعاملة رقم (${txId}) من قاعدة البيانات`);
+                    refreshAllViews();
+                    closeModal();
+                    showToast(`تم حذف المعاملة ${txId} بنجاح`, 'success');
+                }
+            );
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detailsModal');
+            const container = document.getElementById('modalContainer');
+            container.classList.remove('scale-100', 'opacity-100');
+            container.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 150);
+        }
+
+        // ==================== ADD TRANSACTION ====================
+        function openAddModal() {
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'supervisor')) {
+                showToast('صلاحيتك لا تسمح بإضافة معاملات جديدة', 'error');
+                return;
+            }
+
+            document.getElementById('addTransactionForm').reset();
+            const randomNum = Math.floor(1000 + Math.random() * 8999);
+            document.getElementById('newTxId').value = `45/0${randomNum}`;
+            document.getElementById('newTxDate').value = new Date().toLocaleDateString('en-CA').replace(/-/g, '/');
+
+            const branchInput = document.getElementById('newTxBranch');
+            if (currentUser.branch !== 'ALL') {
+                branchInput.value = currentUser.branch;
+                branchInput.disabled = true;
+            } else {
+                branchInput.disabled = false;
+            }
+
+            document.getElementById('addTransactionModal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addTransactionModal').classList.add('hidden');
+        }
+
+        function handleCreateTransaction(e) {
+            e.preventDefault();
+            const id = document.getElementById('newTxId').value.trim();
+            const date = document.getElementById('newTxDate').value.trim();
+            const name = document.getElementById('newTxName').value.trim();
+            const branch = document.getElementById('newTxBranch').value;
+            const status = document.getElementById('newTxStatus').value;
+            const inspector = document.getElementById('newTxInspector').value;
+            const amount = Number(document.getElementById('newTxAmount').value) || 0;
+            const notes = document.getElementById('newTxNotes').value.trim();
+
+            if (allTransactions.some(t => t.id === id)) {
+                showToast('رقم القيد مدخل مسبقاً، يرجى إدخال رقم فريد', 'error');
+                return;
+            }
+
+            const newRecord = {
+                id,
+                name,
+                branch,
+                status,
+                inspector,
+                amount,
+                date,
+                days: 1,
+                extra: notes || 'معاملة مضافة حديثاً',
+                logs: [{
+                    date,
+                    user: `${currentUser.fullName} (${roleLabels[currentUser.role].label})`,
+                    action: `تسجيل المعاملة في قاعدة البيانات بحالة (${status})`
+                }]
+            };
+
+            allTransactions.unshift(newRecord);
+            saveTransactionsToStorage();
+            refreshAllViews();
+            closeAddModal();
+            showToast(`تمت إضافة المعاملة (${id}) وحفظها في قاعدة البيانات`, 'success');
+        }
+
+        // ==================== USER MANAGEMENT ====================
+        function renderUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            document.getElementById('usersTableCount').innerText = `${usersList.length} مستخدمين`;
+
+            tbody.innerHTML = usersList.map(u => {
+                const rInfo = roleLabels[u.role] || roleLabels.viewer;
+                const scopeLabel = u.role === 'inspector'
+                    ? `قضايا: ${u.fullName}`
+                    : (u.branch === 'ALL' ? 'كافة الفروع' : u.branch);
+
+                return `
+                    <tr class="hover:bg-slate-800/40 transition-colors">
+                        <td class="p-3.5 font-bold text-white">${u.fullName}</td>
+                        <td class="p-3.5 font-mono text-xs text-slate-300">${u.username}</td>
+                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold border ${rInfo.badge}">${rInfo.label}</span></td>
+                        <td class="p-3.5 text-xs text-slate-300">${scopeLabel}</td>
+                        <td class="p-3.5">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${u.active ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                                ${u.active ? 'نشط' : 'موقوف'}
+                            </span>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openUserModal('${u.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 transition-colors" title="تعديل الصلاحية">
+                                    <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                                ${u.id !== 'u-admin' ? `
+                                <button onclick="toggleUserActive('${u.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 transition-colors" title="${u.active ? 'إيقاف الحساب' : 'تفعيل الحساب'}">
+                                    <i data-lucide="${u.active ? 'user-x' : 'user-check'}" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="confirmDeleteUser('${u.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 transition-colors" title="حذف المستخدم">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openUserModal(userId = null) {
+            document.getElementById('userForm').reset();
+            document.getElementById('editUserId').value = userId || '';
+
+            if (userId) {
+                const u = usersList.find(x => x.id === userId);
+                if (!u) return;
+                document.getElementById('userModalTitle').innerText = 'تعديل بيانات وصلاحيات المستخدم';
+                document.getElementById('userFullName').value = u.fullName;
+                document.getElementById('userUsername').value = u.username;
+                document.getElementById('userPassword').value = u.password;
+                document.getElementById('userRole').value = u.role;
+                document.getElementById('userBranch').value = u.branch;
+            } else {
+                document.getElementById('userModalTitle').innerText = 'إضافة مستخدم جديد للنظام';
+                document.getElementById('userRole').value = 'supervisor';
+                document.getElementById('userBranch').value = 'جدة';
+            }
+
+            onUserRoleSelectChange();
+            document.getElementById('userModal').classList.remove('hidden');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.add('hidden');
+        }
+
+        function onUserRoleSelectChange() {
+            const role = document.getElementById('userRole').value;
+            const branchField = document.getElementById('userBranchField');
+            const branchSelect = document.getElementById('userBranch');
+            const hint = document.getElementById('userInspectorHint');
+
+            if (role === 'admin') {
+                branchSelect.value = 'ALL';
+                branchField.classList.add('opacity-60');
+                hint.classList.add('hidden');
+            } else if (role === 'inspector') {
+                branchSelect.value = 'ALL';
+                branchField.classList.add('opacity-60');
+                hint.classList.remove('hidden');
+            } else {
+                branchField.classList.remove('opacity-60');
+                hint.classList.add('hidden');
+            }
+        }
+
+        function handleSaveUser(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editUserId').value;
+            const fullName = document.getElementById('userFullName').value.trim();
+            const username = document.getElementById('userUsername').value.trim();
+            const password = document.getElementById('userPassword').value.trim();
+            const role = document.getElementById('userRole').value;
+            let branch = document.getElementById('userBranch').value;
+
+            if (role === 'admin') branch = 'ALL';
+            if (role === 'supervisor' && branch === 'ALL') {
+                showToast('يرجى تحديد فرع محدد لمشرف الفرع', 'error');
+                return;
+            }
+
+            const duplicate = usersList.find(u => u.username.toLowerCase() === username.toLowerCase() && u.id !== editId);
+            if (duplicate) {
+                showToast('اسم المستخدم مستخدم بالفعل، اختر اسماً آخر', 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = usersList.findIndex(u => u.id === editId);
+                if (idx !== -1) {
+                    usersList[idx] = { ...usersList[idx], fullName, username, password, role, branch };
+                    if (currentUser && currentUser.id === editId) {
+                        currentUser = usersList[idx];
+                        applyRolePermissionsUI();
+                        refreshAllViews();
+                    }
+                }
+                showToast('تم تحديث صلاحيات المستخدم بنجاح', 'success');
+            } else {
+                usersList.push({
+                    id: 'u-' + Date.now(),
+                    fullName,
+                    username,
+                    password,
+                    role,
+                    branch,
+                    active: true,
+                    desc: `${roleLabels[role].label} (${branch === 'ALL' ? 'كافة الفروع' : branch})`
+                });
+                showToast('تمت إضافة المستخدم الجديد بنجاح', 'success');
+            }
+
+            saveUsersToStorage();
+            renderUsersTable();
+            updateSidebarBadges();
+            closeUserModal();
+        }
+
+        function toggleUserActive(userId) {
+            const idx = usersList.findIndex(u => u.id === userId);
+            if (idx === -1) return;
+            usersList[idx].active = !usersList[idx].active;
+            saveUsersToStorage();
+            renderUsersTable();
+            showToast(`تم ${usersList[idx].active ? 'تفعيل' : 'إيقاف'} حساب ${usersList[idx].fullName}`, 'success');
+        }
+
+        function confirmDeleteUser(userId) {
+            const u = usersList.find(x => x.id === userId);
+            if (!u) return;
+            showConfirm(
+                'حذف حساب مستخدم',
+                `هل أنت متأكد من حذف حساب (${u.fullName})؟`,
+                () => {
+                    usersList = usersList.filter(x => x.id !== userId);
+                    saveUsersToStorage();
+                    renderUsersTable();
+                    updateSidebarBadges();
+                    showToast('تم حذف حساب المستخدم', 'success');
+                }
+            );
+        }
+
+        // ==================== CHARTS ====================
+        function initCharts() {
+            Chart.defaults.font.family = 'Cairo';
+            Chart.defaults.color = '#94a3b8';
+
+            charts.branches = new Chart(document.getElementById('chartBranches').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['العاصمة المقدسة', 'جدة', 'الطائف'],
+                    datasets: [{
+                        label: 'عدد المعاملات',
+                        data: [0, 0, 0],
+                        backgroundColor: ['#10b981', '#0284c7', '#6366f1'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            charts.statuses = new Chart(document.getElementById('chartStatuses').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['القرارات الصادرة', 'محالة للجنة', 'جريمة', 'توقف بت', 'أخرى'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: ['#10b981', '#38bdf8', '#f43f5e', '#64748b', '#a855f7'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+                    cutout: '72%'
+                }
+            });
+
+            charts.crimeDays = new Chart(document.getElementById('chartCrimeDays').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'مدة البقاء بالأيام',
+                        data: [],
+                        backgroundColor: '#f43f5e',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } } }
+                }
+            });
+
+            charts.stoppedReasons = new Chart(document.getElementById('chartStoppedReasons').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['حفظ من النيابة', 'تكرار القضية', 'عدم ثبوت المخالفة', 'تصفية وبطلان'],
+                    datasets: [{
+                        data: [2, 2, 1, 1],
+                        backgroundColor: ['#475569', '#64748b', '#94a3b8', '#cbd5e1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            charts.topDecisions = new Chart(document.getElementById('chartTopDecisions').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'المبلغ (ر.س)',
+                        data: [],
+                        backgroundColor: '#059669',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } } }
+                }
+            });
+        }
+
+        function updateAllCharts() {
+            if (!charts.branches) return;
+
+            const makkahCount = filteredTransactions.filter(x => x.branch === 'العاصمة المقدسة').length;
+            const jeddahCount = filteredTransactions.filter(x => x.branch === 'جدة').length;
+            const taifCount = filteredTransactions.filter(x => x.branch === 'الطائف').length;
+            charts.branches.data.datasets[0].data = [makkahCount, jeddahCount, taifCount];
+            charts.branches.update();
+
+            const decCount = filteredTransactions.filter(x => x.status === 'القرارات الصادرة').length;
+            const commCount = filteredTransactions.filter(x => x.status === 'محالة للجنة').length;
+            const crimeCount = filteredTransactions.filter(x => x.status === 'محالة للجودة - جريمة').length;
+            const stopCount = filteredTransactions.filter(x => x.status === 'توقف بت').length;
+            const otherCount = filteredTransactions.filter(x => x.status === 'محالة للجودة - مخالفة' || x.status === 'معادة بملاحظات').length;
+            charts.statuses.data.datasets[0].data = [decCount, commCount, crimeCount, stopCount, otherCount];
+            charts.statuses.update();
+
+            const topCrimes = filteredTransactions
+                .filter(x => x.status === 'محالة للجودة - جريمة')
+                .sort((a, b) => (b.days || 30) - (a.days || 30))
+                .slice(0, 5);
+            charts.crimeDays.data.labels = topCrimes.map(c => c.name);
+            charts.crimeDays.data.datasets[0].data = topCrimes.map(c => c.days || 30);
+            charts.crimeDays.update();
+
+            const topDecs = filteredTransactions
+                .filter(x => x.status === 'القرارات الصادرة')
+                .sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0))
+                .slice(0, 5);
+            charts.topDecisions.data.labels = topDecs.map(d => d.name);
+            charts.topDecisions.data.datasets[0].data = topDecs.map(d => Number(d.amount) || 0);
+            charts.topDecisions.update();
+        }
+
+        // ==================== UI FEEDBACK ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const isErr = type === 'error';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold transition-all transform translate-y-2 opacity-0 ${
+                isErr
+                    ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+                    : 'bg-slate-900/95 border-emerald-500/40 text-emerald-200'
+            }`;
+
+            toast.innerHTML = `
+                <i data-lucide="${isErr ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 ${isErr ? 'text-rose-400' : 'text-emerald-400'} flex-shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        function showConfirm(title, message, onConfirmCallback) {
+            const dialog = document.getElementById('confirmDialog');
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmMessage').innerText = message;
+
+            const actionBtn = document.getElementById('confirmActionBtn');
+            actionBtn.onclick = () => {
+                closeConfirmDialog();
+                onConfirmCallback();
+            };
+
+            dialog.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmDialog() {
+            document.getElementById('confirmDialog').classList.add('hidden');
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStateFromStorage();
+            renderQuickLoginCards();
+            lucide.createIcons();
+
+            // Auto-login if session exists
+            const sessionId = localStorage.getItem(STORAGE_KEYS.SESSION);
+            if (sessionId) {
+                const user = usersList.find(u => u.id === sessionId && u.active);
+                if (user) {
+                    loginAsUser(user, true);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
